@@ -1,0 +1,16 @@
+AriketBotERP
+Copyright 2026 Veracious Perfect CS Private Limited (VPerfectCS)
+
+This product is licensed under the Apache License, Version 2.0. See LICENSE.
+The licence gives no right to use the AriketBotERP or VPerfectCS names or logos,
+except as needed to say where the software came from (section 6).
+
+This product is built on Botstack (https://github.com/ComposioHQ/botstack),
+commit 266f90910c7ebfc5b3aed2bf8eb16ba3d71c7a4b, Copyright (c) 2026 Sampark Inc.,
+used under the MIT License. See LICENSES/botstack-MIT.txt.
+
+packages/open-bot-avatar is Copyright (c) 2026 Dominik Scholz, MIT License. See the
+LICENSE file in that folder.
+
+"Odoo" is a trademark of Odoo S.A. This project is independent of Odoo S.A. and
+is not endorsed by it.

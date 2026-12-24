@@ -1,0 +1,33 @@
+# AriketBotERP roadmap
+
+Draft. Dates are targets, not promises. An item moves to "released" only when its tests pass on every Odoo version it claims.
+
+## v0.1 beta (target 31 December 2026)
+- Works with Odoo 17, 18, 19 and 20 Community. Each person links their own databases and stays within their own Odoo rights.
+- Reads, totals, creates and updates. A change runs only after the person confirms it, and the result is read back from Odoo.
+- CRM, sales, purchase, invoices and bills, stock, manufacturing, projects and timesheets, leave, email marketing results.
+- Settings page or `.env` for the AI provider, keys, tracing and databases.
+- Saved steps and automatic restart after a crash. Read-only alerts. Memory and a knowledge folder.
+- Optional decision model in front of the main AI: TypeSafe Jev, a small Gemini, OpenAI or Claude model, Sarvam, or any OpenAI-compatible address.
+
+## v0.2: decisions that learn (planned for January 2027)
+The decision model reads a question first and picks the business area, database, read or change, and tools.
+- **Laya** (Apache 2.0): runs on your own server, so questions stay with you. Can be fitted on your own labelled questions.
+- **Vega** by Embedding Space (hosted, paid after a starting credit): learns from the main AI's answers and from people's corrections.
+  - Start in shadow mode: Vega learns and is measured, the main AI still answers.
+  - Go live per decision, once it agrees with the main AI on enough checked answers.
+  - A person's correction in the chat is sent back as a lesson, after names, amounts and keys are removed.
+  - Requests and the AI provider's key pass through their server. This is off by default and the settings page says so.
+- Learning covers routing only. It never changes rights, safety rules, confirmations or data in Odoo.
+- One switch turns learning off and goes back to the last tested version.
+
+## Later
+- Bot proposes new skills and knowledge notes; an administrator accepts them after tests pass.
+- Actions an administrator approves in advance, for low-risk work only. Never payroll, payments, posting or deletion.
+- Payroll (Odoo 20 waits for an OCA release), Odoo Enterprise, Odoo Online, Marketing Automation.
+- Slack, Telegram and WhatsApp. More languages in the test set.
+
+## Will not be added
+- Changes without a person's confirmation or an administrator's named approval.
+- Ways around Odoo access rights, or one shared administrator login for everybody.
+- Odoo Enterprise code in this repository.
