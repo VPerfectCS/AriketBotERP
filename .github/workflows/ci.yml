@@ -17,10 +17,11 @@ concurrency:
 env:
   SKIP_ENV_VALIDATION: "1"
 
+# While the repository is private, jobs run on the organisation's own runners; once public, on GitHub's free ones.
 # Installs skip lifecycle scripts, so jobs that read the Prisma client generate it themselves.
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -32,7 +33,7 @@ jobs:
       - run: pnpm lint
 
   format:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -44,7 +45,7 @@ jobs:
       - run: pnpm format:check
 
   typecheck:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -57,7 +58,7 @@ jobs:
       - run: pnpm typecheck
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -70,7 +71,7 @@ jobs:
       - run: pnpm test
 
   knip:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -84,7 +85,7 @@ jobs:
 
   # The image people install, started once with an empty database.
   docker:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     env:
       POSTGRES_PASSWORD: only-for-this-run
     steps:
