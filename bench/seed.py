@@ -104,7 +104,7 @@ def ltype(name, code, alloc):
     v = {'name': name, 'requires_allocation': alloc, 'leave_validation_type': 'hr'}
     for f, x in (('code', code), ('count_as', 'absence'), ('request_unit', 'day'), ('company_id', A.id)):
         if f in env[LT]._fields: v[f] = x
-    if 'allocation_validation_type' in env[LT]._fields and alloc is alloc_yes: v['allocation_validation_type'] = 'hr'
+    if 'allocation_validation_type' in env[LT]._fields and alloc is alloc_yes: v['allocation_validation_type'] = 'officer' if V == 17 else 'hr'
     return env[LT].create(v)
 annual, sick = ltype('Annual Leave (bench)', 'BANN', alloc_yes), ltype('Sick Leave (bench)', 'BSICK', alloc_no)
 al = env['hr.leave.allocation'].create([{'name': 'Annual 2026', ltf: annual.id, 'employee_id': e.id, 'number_of_days': 24, 'date_from': dt.date(2026, 1, 1)} for e in emps])
