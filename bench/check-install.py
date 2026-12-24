@@ -64,6 +64,8 @@ if STEP == "first":
     assert call(session(), "/api/auth/sign-up/email", {**account, "email": "stranger@example.com"})[0] == 403
     ok("a stranger can't create the first account")
     status, text = call(me, "/api/auth/sign-up/email", {**account, "email": EMAIL})
+    if status != 200:  # An earlier try got this far.
+        status, text = call(me, "/api/auth/sign-in/email", {"email": EMAIL, "password": PASSWORD})
     assert status == 200, text
     assert call(session(), "/api/auth/sign-up/email", {**account, "email": "second@example.com"})[0] == 403
     ok("first account made, sign-up closed after it")

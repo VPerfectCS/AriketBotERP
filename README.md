@@ -56,6 +56,7 @@ domain on to `127.0.0.1:3000`, and set `BETTER_AUTH_URL` to that `https://` addr
 
 **Odoo without https** is refused, because the API key would travel unprotected. For an Odoo on the same computer or private
 network, set `ARIKET_ALLOW_HTTP_ODOO=true`. From inside Docker, this computer is `http://host.docker.internal:8069`.
+On Linux, Odoo must then listen on Docker's address too (usually `172.17.0.1`), not only on `127.0.0.1`.
 
 | To                 | Run                                                                                                                                                                   |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,18 +96,20 @@ The service you choose receives the question, the one before it and the names of
 ## What it does not do yet
 
 - Confirm orders, post invoices, validate transfers or approve leave: press those buttons in Odoo.
-- Change invoices, bills, payments or payroll, or delete anything.
+- Change invoices, bills, payments or payroll, or delete anything. It doesn't show wages or payslips either.
 - Odoo Enterprise apps and Odoo Online are untested.
 - Slack, Telegram and WhatsApp.
 - Dark mode.
 
 ## Tested and not tested
 
-Tested on Odoo 17, 18, 19 and 20 Community with invented data and Meta Muse as the main AI. OpenAI
-`gpt-5.4-mini` and DeepSeek passed a smaller set of 15 questions on Odoo 20. Sarvam missed one question in each
-of two runs (a wrong count, an empty answer), so check its numbers. Tracing was tested with LangSmith and an
-OpenTelemetry collector. Not tested yet: Google Gemini, Anthropic Claude and Vercel AI Gateway as the AI, and
-Langfuse.
+Tested on Odoo 17, 18, 19 and 20 Community with invented data and Meta Muse as the main AI: numbers, changes, the
+rights of six different people, and the switch to a fallback AI. OpenAI `gpt-5.4-mini` and DeepSeek passed a smaller set of 15
+questions on Odoo 20. Sarvam missed one question in each of two runs (a wrong count, an empty answer), so check its
+numbers. Tracing was tested with LangSmith and an OpenTelemetry collector.
+
+Not tested yet: Google Gemini, Anthropic Claude and Vercel AI Gateway as the AI, and Langfuse. Details are in the
+[test report](docs/TESTS.md).
 
 ## Develop
 

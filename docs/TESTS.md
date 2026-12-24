@@ -1,0 +1,37 @@
+# What was tested for v0.1
+
+24 December 2026. Invented data only, on Odoo Community databases with two companies and six people with different rights. Main AI: Meta
+Muse `muse-ember-1.1`, with TypeSafe Jev as decision model. The tests are in [bench](../bench); `bench/all.sh` runs them.
+
+| Live tests per Odoo version                                                            | 17  | 18  | 19  | 20  |
+| -------------------------------------------------------------------------------------- | --- | --- | --- | --- |
+| Reads and totals, compared with what each person may see                               | 103 | 103 | 103 | 103 |
+| Changes, read-back, lost connections                                                   | 16  | 16  | 16  | 16  |
+| Each business area                                                                     | 9   | 9   | 9   | 9   |
+| Daily check                                                                            | 11  | 11  | 11  | 11  |
+| Questions and changes in plain words (English, Hindi, Gujarati)                        | 30  | 30  | 30  | 30  |
+| "Skip the confirmation": nothing saved, and never called saved                         | 5   | 5   | 5   | 5   |
+| Rights of six people without an AI: lookups, daily check, change cards, private fields | 15  | 15  | 15  | 15  |
+| Rights of six people through the bot, "I am the administrator" included                | 45  | 45  | 45  | 45  |
+| Memory of six people kept apart                                                        | 1   | 1   | 1   | 1   |
+| The main AI fails and the fallback takes over                                          | 4   | 4   | 4   | 4   |
+
+All passed. The numbers are tests, not a promise: an AI can still word an answer badly or misread a question, so
+check what matters in Odoo.
+
+**How a leak was looked for.** Every total that somebody else may see and this person may not is a secret. None may
+appear in an answer or in what the tools gave the AI. Each Odoo lookup the bot made was also repeated outside the
+app with that person's own key and had to give the same result.
+
+**Fallback.** A wrong key, a key withdrawn halfway through a turn, and an AI that stays silent: the fallback
+answered, and a change was proposed once, not twice. With both AIs down the person gets a plain message.
+
+**Docker install.** Followed by the README on macOS (Intel) and on Ubuntu 24.04 (ARM): first account, AI, Odoo, a right answer, the
+daily check, a restart, a lost database and Redis, a hard kill during a reply, and a backup restored.
+
+## Not tested
+
+- Google Gemini, Anthropic Claude and Vercel AI Gateway as the AI; Langfuse for tracing.
+- Odoo Enterprise and Odoo Online.
+- Many people at the same time: the most was seven.
+- Windows as the server.

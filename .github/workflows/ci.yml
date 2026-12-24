@@ -81,3 +81,20 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm exec prisma generate
       - run: pnpm knip
+
+  # The image people install, started once with an empty database.
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: only-for-this-run
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          cat > .env <<END
+          BETTER_AUTH_SECRET=only-for-this-run-0123456789abcdefgh
+          BETTER_AUTH_URL=http://localhost:3000
+          END
+      - run: docker compose up -d --build --wait --wait-timeout 180 app
+      - run: curl --fail http://localhost:3000/api/health
+      - if: failure()
+        run: docker compose logs

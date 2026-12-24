@@ -4,10 +4,10 @@ FROM node:26.15.0-bookworm-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
-# Only Prisma, in the version package.json names, with the same patched `effect` as pnpm-workspace.yaml.
+# Only Prisma, in the version package.json names, with the same patched packages as pnpm-workspace.yaml.
 FROM base AS migrate
 COPY package.json /tmp/app.json
-RUN node -e "const { prisma } = JSON.parse(require('fs').readFileSync('/tmp/app.json')).devDependencies; require('fs').writeFileSync('package.json', JSON.stringify({ private: true, type: 'module', dependencies: { prisma }, overrides: { effect: '3.22.6' } }))" \
+RUN node -e "const { prisma } = JSON.parse(require('fs').readFileSync('/tmp/app.json')).devDependencies; require('fs').writeFileSync('package.json', JSON.stringify({ private: true, type: 'module', dependencies: { prisma }, overrides: { effect: '3.22.6', mysql2: '3.25.0' } }))" \
   && npm install --no-audit --no-fund && npm cache clean --force
 COPY prisma.config.ts ./
 COPY prisma ./prisma
