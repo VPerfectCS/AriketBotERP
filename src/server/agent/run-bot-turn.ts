@@ -32,6 +32,7 @@ import {
 import { withTimeLimit } from "~/server/_utils/with-time-limit";
 import { BotBusyError, NotFoundError } from "~/server/errors";
 import { memoryIds } from "~/server/identity";
+import { dropMemoryCopy } from "~/server/memory/drop-memory-copy";
 import { createMemoryFiles } from "~/server/memory/memory-files";
 import { companyKnowledge } from "~/server/knowledge/company-knowledge";
 import { odooBriefing } from "~/server/odoo/odoo-briefing";
@@ -114,6 +115,8 @@ export const runBotTurn = async (
           errorName: error instanceof Error ? error.name : "NonErrorFailure",
         }),
       );
+    if (started.runId !== undefined)
+      await dropMemoryCopy(db, { botId: bot.id, runId: started.runId });
     await lock.release();
   };
   try {
@@ -153,7 +156,7 @@ export const runBotTurn = async (
     const outputSource = routine ?? trigger;
     const knowledge = await companyKnowledge(db);
     const memory = await withMemory(agentDeps.memory, {
-      ...memoryIds(bot, threadId),
+      ...memoryIds(bot, run.id),
       instructions: systemPrompt({
         botName: bot.name,
         ownerName: bot.owner.name,

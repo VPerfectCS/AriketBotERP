@@ -137,7 +137,7 @@ describe("runBotTurn", () => {
     expect(run).toMatchObject({ status: "succeeded", toolCalls: 1 });
   });
 
-  it("uses memory ids bot→user, owner→group", async () => {
+  it("uses memory ids bot→user, owner→group, turn→session", async () => {
     const session = vi.spyOn(memory, "session");
     const { deps } = setup([{ text: "Hi" }]);
     const result = await runBotTurn(
@@ -149,7 +149,7 @@ describe("runBotTurn", () => {
       expect.objectContaining({
         userId: botId,
         groupId: ownerId,
-        sessionId: threadId,
+        sessionId: result.runId,
       }),
     );
   });

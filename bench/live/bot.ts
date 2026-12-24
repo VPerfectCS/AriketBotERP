@@ -100,8 +100,9 @@ export const createLiveBot = async (ai: {
     );
     await turn.finished;
     const failure = await turn.failureMessage;
-    const steps = await turn.steps;
-    const usage = await turn.totalUsage;
+    // Without any answer from an AI these two reject.
+    const steps = await Promise.resolve(turn.steps).catch(() => []);
+    const usage = await Promise.resolve(turn.totalUsage).catch(() => null);
     const answer = steps.at(-1)?.text ?? "";
     const result = {
       question: text,
@@ -115,11 +116,19 @@ export const createLiveBot = async (ai: {
             `${call.toolName} ${JSON.stringify(z.json().parse(call.input))}`,
         ),
       ),
-      tokensIn: usage.inputTokens,
-      tokensOut: usage.outputTokens,
+      tokensIn: usage?.inputTokens,
+      tokensOut: usage?.outputTokens,
     };
     results.push(result);
-    return result;
+    /** Everything the tools gave the AI, for tests that look for things it should never have received. */
+    const received = steps.flatMap((step) =>
+      step.toolResults.map(({ toolName, input, output }) => ({
+        toolName,
+        input: z.json().parse(input),
+        output: z.json().parse(JSON.parse(JSON.stringify(output))),
+      })),
+    );
+    return { ...result, received };
   };
 
   return {
