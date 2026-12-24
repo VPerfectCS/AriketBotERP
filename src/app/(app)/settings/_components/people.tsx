@@ -36,7 +36,9 @@ export function People() {
   const add = useMutation(
     trpc.settings.people.add.mutationOptions({
       onSuccess: () => {
-        toast.success("Added. Give them their first password in person.");
+        toast.success(
+          "Added. Give them their first password in person; they can change it in Settings.",
+        );
         form.reset();
         void refresh();
       },

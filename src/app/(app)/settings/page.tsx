@@ -7,6 +7,7 @@ import { ChannelList } from "~/app/(app)/settings/_components/channel-list";
 import { Databases } from "~/app/(app)/settings/_components/databases";
 import { Decision } from "~/app/(app)/settings/_components/decision";
 import { Knowledge } from "~/app/(app)/settings/_components/knowledge";
+import { PasswordForm } from "~/app/(app)/settings/_components/password-form";
 import { People } from "~/app/(app)/settings/_components/people";
 import { Tracing } from "~/app/(app)/settings/_components/tracing";
 import { Button } from "~/design-system/components/button";
@@ -99,6 +100,12 @@ export default async function SettingsPage({
             description="Talk to your bots from the apps you already use."
           >
             <ChannelList returnedFromSlack={slack === "done"} />
+          </PageSection>
+          <PageSection
+            title="Your password"
+            description="Changing it signs you out on your other devices."
+          >
+            <PasswordForm />
           </PageSection>
         </Page>
       </main>
