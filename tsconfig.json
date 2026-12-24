@@ -45,6 +45,7 @@
     "packages/open-bot-avatar",
     "**/src/modules/*/index.template.ts",
     "**/__fixtures__",
-    "**/dist"
+    "**/dist",
+    "bench/vendor"
   ]
 }

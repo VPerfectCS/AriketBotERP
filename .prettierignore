@@ -5,3 +5,5 @@ src/generated/
 **/src/modules/*/index.template.ts
 packages/open-bot-avatar/
 dist/
+bench/vendor/
+bench/run/

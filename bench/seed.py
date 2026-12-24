@@ -118,8 +118,9 @@ for e, m in slots:
     d = dt.date(2026, m, 1 + R.randint(0, 20)); d += dt.timedelta(days=(7 - d.weekday()) % 7)
     if e.id in (emps[6].id, emps[7].id) and d > TODAY: continue
     t = annual if R.random() < .7 else sick
-    l = env['hr.leave'].with_context(leave_skip_state_check=True).create({ltf: t.id, 'employee_id': e.id, 'request_date_from': d, 'request_date_to': d + dt.timedelta(days=R.randint(0, 1)), 'name': 'Bench request'})
     k = made % 10; made += 1
+    # Odoo 20 approves at once what HR enters for somebody else, so a pending request must skip that step.
+    l = env['hr.leave'].with_context(leave_skip_state_check=True, **({'leave_fast_create': True} if V >= 20 and k == 9 else {})).create({ltf: t.id, 'employee_id': e.id, 'request_date_from': d, 'request_date_to': d + dt.timedelta(days=R.randint(0, 1)), 'name': 'Bench request'})
     if k < 8:
         if l.state == 'draft': l.action_confirm()
         if l.state != 'validate': l.action_approve()

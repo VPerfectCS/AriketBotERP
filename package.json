@@ -17,6 +17,7 @@
   },
   "packageManager": "pnpm@12.29.0",
   "scripts": {
+    "bench": "vitest run --config bench/vitest.config.ts",
     "build": "pnpm --filter open-bot-avatar build && prisma generate && prisma migrate deploy && next build",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm knip",
     "db:generate": "prisma migrate dev",
