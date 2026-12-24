@@ -5,6 +5,7 @@ import { AiSettings } from "~/app/(app)/settings/_components/ai-settings";
 import { ChannelList } from "~/app/(app)/settings/_components/channel-list";
 import { Databases } from "~/app/(app)/settings/_components/databases";
 import { People } from "~/app/(app)/settings/_components/people";
+import { Tracing } from "~/app/(app)/settings/_components/tracing";
 import { Button } from "~/design-system/components/button";
 import { Page, PageHeader, PageSection } from "~/design-system/components/page";
 import { auth } from "~/server/better-auth";
@@ -63,6 +64,12 @@ export default async function SettingsPage({
                 description="Only people you add can sign in."
               >
                 <People />
+              </PageSection>
+              <PageSection
+                title="Tracing"
+                description="Optional. See what your bots did, and why one was slow or failed."
+              >
+                <Tracing />
               </PageSection>
             </>
           ) : null}

@@ -13,6 +13,10 @@ import {
 } from "~/server/clients/rate-limit";
 import { composioSessionConfig } from "~/server/composio/session-config";
 import { composioUserId } from "~/server/identity";
+import {
+  currentTracing,
+  type TurnTracing,
+} from "~/server/tracing/turn-tracing";
 import { createMemory } from "~/server/memory/memory";
 
 /** Everything a turn talks to, so tests can swap in fakes. */
@@ -21,6 +25,8 @@ export type AgentDeps = {
   model: LanguageModel;
   composioTools: (ownerId: string) => Promise<ToolSet>;
   memory: BetterMemory;
+  /** Undefined runs the turn untraced. */
+  tracing?: TurnTracing;
   enforceRateLimit: (policy: RateLimitPolicy, ownerId: string) => Promise<void>;
   acquireBotLock: (bot: {
     id: string;
@@ -28,7 +34,7 @@ export type AgentDeps = {
   }) => Promise<{ release: () => Promise<void> }>;
 };
 
-type LastingDeps = Omit<AgentDeps, "model">;
+type LastingDeps = Omit<AgentDeps, "model" | "tracing">;
 const cache: { deps?: Promise<LastingDeps> } = {};
 
 const buildLastingDeps = async (): Promise<LastingDeps> => ({
@@ -52,5 +58,10 @@ export const defaultAgentDeps = async (): Promise<AgentDeps> => {
     cache.deps = undefined;
     throw error;
   });
-  return { ...(await cache.deps), model: await currentModel(db) };
+  const [lasting, model, tracing] = await Promise.all([
+    cache.deps,
+    currentModel(db),
+    currentTracing(db),
+  ]);
+  return { ...lasting, model, tracing };
 };

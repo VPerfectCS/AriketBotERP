@@ -222,6 +222,11 @@ export const runBotTurn = async (
       instructions: memory.instructions,
       tools,
       stopWhen: isStepCount(maxSteps),
+      telemetry: agentDeps.tracing?.({
+        runId: run.id,
+        threadId,
+        source: input.source.kind,
+      }) ?? { isEnabled: false },
       prepareStep: async (step) => {
         if (step.stepNumber > 0)
           await agentDeps.enforceRateLimit("model-step", bot.ownerId);

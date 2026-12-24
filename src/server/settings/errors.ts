@@ -60,3 +60,14 @@ export class NotAdminError extends BotstackError {
     super("caller is not an admin");
   }
 }
+
+export class TracingKeyMissingError extends BotstackError {
+  readonly _tag = "TracingKeyMissingError";
+  readonly trpcCode = "BAD_REQUEST";
+  readonly userMessage: string;
+
+  constructor(service: string) {
+    super(`no key for ${service}`);
+    this.userMessage = `Enter the secret key for ${service}.`;
+  }
+}
