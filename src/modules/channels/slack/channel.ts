@@ -31,6 +31,7 @@ const slackChannelMessage = z.object({
 export const slackChannel: ChannelModule = {
   id: "slack",
   source: "composio",
+  isSetUp: () => env.COMPOSIO_SLACK_AUTH_CONFIG_ID !== "",
   connectHint: "connect Slack in Settings",
   connect: {
     kind: "link",

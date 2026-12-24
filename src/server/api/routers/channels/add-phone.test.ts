@@ -252,7 +252,7 @@ describe("channels.addPhone", () => {
     ).rejects.toMatchObject({
       code: "PRECONDITION_FAILED",
       message:
-        "iMessage isn't set up for this app. Run npx create-botstack again to add it.",
+        "iMessage isn't set up for this app. An administrator can add it to the server.",
     });
   });
 

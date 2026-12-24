@@ -1,4 +1,5 @@
 import "server-only";
+import { env } from "~/env";
 import type { ChannelModule } from "~/modules/channels/types";
 import { channelLinkDetails } from "~/server/channels/channel-link-details.schema";
 import { ChannelAddressMissingError } from "~/server/channels/errors";
@@ -12,6 +13,7 @@ const imessageReplyLimit = 4000;
 export const imessageChannel: ChannelModule = {
   id: "imessage",
   source: "photon",
+  isSetUp: () => env.PHOTON_API_KEY !== undefined,
   connectHint: "add your number for iMessage in Settings",
   connect: { kind: "phone" },
   send: async ({ link, text, botName }) => {

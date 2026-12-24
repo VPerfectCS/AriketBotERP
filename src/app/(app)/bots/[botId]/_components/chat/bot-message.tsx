@@ -1,6 +1,7 @@
 import { getToolOrDynamicToolName, isToolUIPart } from "ai";
 import { AnimatePresence } from "motion/react";
 
+import { ChangeCard } from "~/app/(app)/bots/[botId]/_components/chat/change-card";
 import { ChatNote } from "~/app/(app)/bots/[botId]/_components/chat/chat-note";
 import { MessageActions } from "~/app/(app)/bots/[botId]/_components/chat/message-actions";
 import { MessageMarkdown } from "~/app/(app)/bots/[botId]/_components/chat/message-markdown";
@@ -11,6 +12,7 @@ import type {
   ChatBot,
   ChatMessage,
 } from "~/app/(app)/bots/[botId]/_utils/chat-message";
+import { proposedChanges } from "~/app/(app)/bots/[botId]/_utils/proposed-changes";
 import { messageText } from "~/app/(app)/bots/[botId]/_utils/reply-quote";
 import type { ReplyReaction } from "~/app/(app)/bots/[botId]/_utils/reply-reaction";
 import { replySegments } from "~/app/(app)/bots/[botId]/_utils/reply-segments";
@@ -80,9 +82,11 @@ export function BotMessage({
     drawsRow,
     message?.id ?? "pending",
   );
+  const changes = proposedChanges(parts);
   const text = message === null || streaming ? "" : messageText(message);
   // A reasoning-only reply has nothing to draw, and an empty bordered bubble would read as a glitch.
-  if (!shown && !streaming && note === undefined) return null;
+  if (!shown && !streaming && note === undefined && changes.length === 0)
+    return null;
   return (
     <article
       aria-label={`${bot.name} said`}
@@ -123,6 +127,9 @@ export function BotMessage({
           </div>
         ),
       )}
+      {changes.map((id) => (
+        <ChangeCard key={id} changeId={id} />
+      ))}
       {text !== "" && onTyped === undefined && onReply !== undefined ? (
         <MessageActions text={text} onReply={onReply} className="-my-1" />
       ) : null}

@@ -1,11 +1,16 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { AiSettings } from "~/app/(app)/settings/_components/ai-settings";
 import { ChannelList } from "~/app/(app)/settings/_components/channel-list";
+import { Databases } from "~/app/(app)/settings/_components/databases";
+import { People } from "~/app/(app)/settings/_components/people";
 import { Button } from "~/design-system/components/button";
 import { Page, PageHeader, PageSection } from "~/design-system/components/page";
 import { auth } from "~/server/better-auth";
 import { getSession } from "~/server/better-auth/server";
+import { isAdmin } from "~/server/accounts/people";
+import { db } from "~/server/db";
 import { HydrateClient, prefetch, trpc } from "~/trpc/server";
 
 const signOut = async () => {
@@ -22,6 +27,7 @@ export default async function SettingsPage({
   const session = await getSession();
   if (session === null) redirect("/");
   await prefetch(trpc.channels.list.queryOptions());
+  const admin = await isAdmin(db, session.user.id);
   const { slack } = await searchParams;
 
   return (
@@ -38,6 +44,28 @@ export default async function SettingsPage({
               </form>
             }
           />
+          <PageSection
+            title="Your Odoo databases"
+            description="Your bots work with your own Odoo login, so they see and do only what you may."
+          >
+            <Databases />
+          </PageSection>
+          {admin ? (
+            <>
+              <PageSection
+                title="AI"
+                description="The service your bots think with, for everyone on this server."
+              >
+                <AiSettings />
+              </PageSection>
+              <PageSection
+                title="People"
+                description="Only people you add can sign in."
+              >
+                <People />
+              </PageSection>
+            </>
+          ) : null}
           <PageSection
             title="Channels"
             description="Talk to your bots from the apps you already use."

@@ -59,12 +59,15 @@ export const systemPrompt = (input: {
   /** The subscription behind a trigger turn; without it the generic trigger line is used. */
   trigger?: PromptOutputSource;
   memoryPrompt: string | undefined;
+  /** The linked Odoo databases and how to use them; undefined when there are none. */
+  odoo?: string;
 }) =>
   [
     `You are ${input.botName}, a personal AI bot that works for ${input.ownerName}.`,
     firstConversationInstructions,
     "When a tool returns `ok: false`, tell your owner in plain words what went wrong and what they can do about it.",
     "When your owner has several accounts of an app and their message doesn't say which to use, ask them before you act.",
+    input.odoo,
     input.memoryPrompt,
     sourceLine(input),
   ]

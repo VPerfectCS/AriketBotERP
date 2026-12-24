@@ -7,7 +7,10 @@ const composio = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("~/env", () => ({
-  env: { BOTSTACK_DEFAULT_MODEL: "test/model" },
+  env: { COMPOSIO_API_KEY: "composio-key" },
+}));
+vi.mock("~/server/ai/current-model", () => ({
+  currentModel: async () => "test/model",
 }));
 vi.mock("~/server/db", () => ({ db: {} }));
 vi.mock("~/server/memory/memory", () => ({ createMemory: vi.fn() }));

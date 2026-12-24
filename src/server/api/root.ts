@@ -4,8 +4,10 @@ import { chatRouter } from "~/server/api/routers/chat";
 import { connectionsRouter } from "~/server/api/routers/connections";
 import { healthRouter } from "~/server/api/routers/health";
 import { memoryRouter } from "~/server/api/routers/memory";
+import { odooRouter } from "~/server/api/routers/odoo";
 import { routinesRouter } from "~/server/api/routers/routines";
 import { runsRouter } from "~/server/api/routers/runs";
+import { settingsRouter } from "~/server/api/routers/settings";
 import { triggersRouter } from "~/server/api/routers/triggers";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
@@ -17,8 +19,10 @@ export const appRouter = createTRPCRouter({
   connections: connectionsRouter,
   health: healthRouter,
   memory: memoryRouter,
+  odoo: odooRouter,
   routines: routinesRouter,
   runs: runsRouter,
+  settings: settingsRouter,
   triggers: triggersRouter,
 });
 

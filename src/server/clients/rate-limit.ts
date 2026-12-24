@@ -14,6 +14,7 @@ const hourMilliseconds = 60 * 60 * 1000;
 export const rateLimitPolicies = {
   "model-step": { limit: 200, windowMilliseconds: hourMilliseconds },
   "routine-create": { limit: 20, windowMilliseconds: 24 * hourMilliseconds },
+  "odoo-sign-in": { limit: 20, windowMilliseconds: hourMilliseconds },
   "trigger-create": { limit: 20, windowMilliseconds: 24 * hourMilliseconds },
 } as const;
 

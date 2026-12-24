@@ -2,14 +2,10 @@ import "server-only";
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
-const message =
-  "PHOTON_TELEGRAM_BOT_USERNAME is required, for example my_bot (the Telegram bot's username, without the @)";
-
+// Empty means the channel is not set up here; the app then leaves it out.
 /** @public Read by the module manifest test, which checks it against module.json. */
 export const envSchema = {
-  PHOTON_TELEGRAM_BOT_USERNAME: z
-    .string({ error: message })
-    .min(1, { error: message }),
+  PHOTON_TELEGRAM_BOT_USERNAME: z.string().default(""),
 };
 
 export const env = createEnv({

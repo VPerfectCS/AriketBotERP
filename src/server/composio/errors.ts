@@ -66,3 +66,14 @@ export class CustomMcpRejectedError extends BotstackError {
     super("composio rejected the custom mcp server");
   }
 }
+
+export class AppsNotSetUpError extends BotstackError {
+  readonly _tag = "AppsNotSetUpError";
+  readonly trpcCode = "PRECONDITION_FAILED";
+  readonly userMessage =
+    "Other apps aren't set up on this server. Odoo works without them. An administrator can add a Composio key to the .env file.";
+
+  constructor() {
+    super("no composio key configured");
+  }
+}

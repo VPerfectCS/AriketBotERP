@@ -68,7 +68,7 @@ describe("channels.telegramLink", () => {
     ).rejects.toMatchObject({
       code: "PRECONDITION_FAILED",
       message:
-        "Telegram isn't set up for this app. Run npx create-botstack again to add it.",
+        "Telegram isn't set up for this app. An administrator can add it to the server.",
     });
     expect(await db.linkCode.count()).toBe(0);
   });

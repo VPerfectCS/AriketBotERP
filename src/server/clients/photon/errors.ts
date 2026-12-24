@@ -5,7 +5,7 @@ export class PhotonNotConfiguredError extends BotstackError {
   readonly _tag = "PhotonNotConfiguredError";
   readonly trpcCode = "PRECONDITION_FAILED";
   readonly userMessage =
-    "iMessage and Telegram aren't set up for this app yet. Run npx create-botstack again to set them up.";
+    "iMessage and Telegram aren't set up for this app yet. An administrator can add their keys to the .env file.";
 
   constructor(missing: string) {
     super(`${missing} is not set`);

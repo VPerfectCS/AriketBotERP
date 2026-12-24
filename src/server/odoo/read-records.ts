@@ -85,6 +85,16 @@ export const totalRecords = async (
   kindOrThrow(input.model);
   const { model, domain, sumField, groupBy } = input;
   const groups = groupBy === undefined ? [] : [groupBy];
+  // A plain count needs only read rights; grouping some models, employees for one, needs more in Odoo.
+  if (sumField === undefined && groupBy === undefined) {
+    const count = z
+      .number()
+      .int()
+      .parse(
+        await client.call({ model, method: "search_count", args: { domain } }),
+      );
+    return { count, ...(count === 0 ? { note: nothingVisible } : {}) };
+  }
   const modern = client.version >= 19;
   const answer = rows.parse(
     await client.call(

@@ -72,15 +72,19 @@ describe("auth", () => {
     });
   });
 
-  it("refuses a second account with the same email", async () => {
+  it("refuses a second account, whoever asks: signup is closed", async () => {
     await postAuth("sign-up/email", ada);
 
-    const response = await postAuth("sign-up/email", ada);
-
-    expect(response.status).toBe(422);
-    await expect(response.json()).resolves.toMatchObject({
-      code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+    const response = await postAuth("sign-up/email", {
+      ...ada,
+      email: "stranger@example.com",
     });
+
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toMatchObject({
+      code: "SIGNUP_CLOSED",
+    });
+    expect(await testDatabase.db.user.count()).toBe(1);
   });
 
   it("refuses a password shorter than 8 characters", async () => {

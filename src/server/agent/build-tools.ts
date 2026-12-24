@@ -14,7 +14,10 @@ export type BotTools = Partial<
     | "subscribe_trigger"
     | "list_triggers"
     | "delete_trigger"
-    | "update_soul",
+    | "update_soul"
+    | "odoo_search"
+    | "odoo_total"
+    | "odoo_propose_change",
     Tool
   >
 >;

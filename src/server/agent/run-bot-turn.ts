@@ -24,6 +24,8 @@ import { log } from "~/server/clients/log";
 import { BotBusyError, NotFoundError } from "~/server/errors";
 import { memoryIds } from "~/server/identity";
 import { createMemoryFiles } from "~/server/memory/memory-files";
+import { odooInstructions } from "~/server/odoo/odoo-instructions";
+import { odooTools } from "~/server/odoo/odoo-tools";
 import { deliverOutputTool } from "~/server/routines/deliver-output-tool";
 import { routineTools } from "~/server/routines/routine-tools";
 import { triggerTools } from "~/server/triggers/trigger-tools";
@@ -124,6 +126,7 @@ export const runBotTurn = async (
         routine: routine ?? undefined,
         trigger: trigger ?? undefined,
         memoryPrompt: memoryPreset.prompt,
+        odoo: await odooInstructions(db, bot, new Date()),
       }),
     });
     const deliveryFailures: string[] = [];
@@ -138,6 +141,12 @@ export const runBotTurn = async (
           db,
           files: await createMemoryFiles(db),
           bot: { id: bot.id, ownerId: bot.ownerId },
+        }),
+        ...odooTools({
+          db,
+          bot,
+          canPropose: input.source.kind === "chat",
+          now: () => new Date(),
         }),
         ...routineTools({
           db,

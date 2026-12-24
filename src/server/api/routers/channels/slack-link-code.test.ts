@@ -89,7 +89,7 @@ describe("channels.slackLinkCode", () => {
     await expect(newCode()).rejects.toMatchObject({
       code: "PRECONDITION_FAILED",
       message:
-        "Slack isn't set up for this app. Run npx create-botstack again to add it.",
+        "Slack isn't set up for this app. An administrator can add it to the server.",
     });
   });
 

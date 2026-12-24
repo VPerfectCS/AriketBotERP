@@ -177,8 +177,10 @@ describe("runBotTurn", () => {
       (definition) => definition.name,
     );
     expect(names[0]).toBe("gmail_send");
-    expect(names.slice(-9)).toEqual([
+    expect(names.slice(-11)).toEqual([
       "update_soul",
+      "odoo_search",
+      "odoo_total",
       "create_routine",
       "update_routine",
       "delete_routine",
@@ -199,7 +201,7 @@ describe("runBotTurn", () => {
       ).tools,
     ).filter((name) => name !== "update_soul");
     expect(memoryToolNames.length).toBeGreaterThan(0);
-    expect(names.slice(1, -9)).toEqual(memoryToolNames);
+    expect(names.slice(1, -11)).toEqual(memoryToolNames);
     const [run] = await runs();
     expect(run).toMatchObject({ source: "routine", sourceId: "routine-1" });
   });

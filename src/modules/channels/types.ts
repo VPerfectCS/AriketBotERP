@@ -53,6 +53,8 @@ type ChannelConnect =
 export type ChannelModule = {
   id: ChannelId;
   source: "photon" | "composio";
+  /** False while its keys are missing: Settings then leaves the channel out. */
+  isSetUp?: () => boolean;
   /** Null for anything the bot should not answer: other events, its own messages, non-text content. */
   parse: (
     event: PhotonEvent | ComposioTriggerEvent,

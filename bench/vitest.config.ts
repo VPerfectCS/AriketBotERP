@@ -9,9 +9,14 @@ export default defineConfig({
     environment: "node",
     include: ["live/**/*.live.ts"],
     root: fileURLToPath(new URL(".", import.meta.url)),
-    env: { SKIP_ENV_VALIDATION: "1" },
+    env: {
+      SKIP_ENV_VALIDATION: "1",
+      BETTER_AUTH_SECRET:
+        process.env.BETTER_AUTH_SECRET ?? "only-for-tests-0123456789abcdefghij",
+    },
     // One file at a time: the change tests add records that the read tests count.
     fileParallelism: false,
+    maxConcurrency: 5,
     testTimeout: 60_000,
     hookTimeout: 60_000,
   },

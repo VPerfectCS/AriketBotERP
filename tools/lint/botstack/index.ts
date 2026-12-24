@@ -11,7 +11,6 @@ import { noLet } from "./rules/no-let.ts";
 import { noLibFolder } from "./rules/no-lib-folder.ts";
 import { noModuleInternals } from "./rules/no-module-internals.ts";
 import { noProcessEnv } from "./rules/no-process-env.ts";
-import { noRawCliError } from "./rules/no-raw-cli-error.ts";
 import { noRawFetch } from "./rules/no-raw-fetch.ts";
 import { noTypeAssertion } from "./rules/no-type-assertion.ts";
 import { requireProcedureSchema } from "./rules/require-procedure-schema.ts";
@@ -34,7 +33,6 @@ const rules = {
   "no-lib-folder": noLibFolder,
   "no-module-internals": noModuleInternals,
   "no-process-env": noProcessEnv,
-  "no-raw-cli-error": noRawCliError,
   "no-raw-fetch": noRawFetch,
   "no-type-assertion": noTypeAssertion,
   "require-procedure-schema": requireProcedureSchema,

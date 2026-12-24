@@ -23,7 +23,7 @@ export class ChannelNotSetUpError extends BotstackError {
 
   constructor(channel: ChannelId) {
     super(`channel ${channel} is not in this app`);
-    this.userMessage = `${channelNames[channel]} isn't set up for this app. Run npx create-botstack again to add it.`;
+    this.userMessage = `${channelNames[channel]} isn't set up for this app. An administrator can add it to the server.`;
   }
 }
 

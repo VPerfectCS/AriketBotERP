@@ -14,6 +14,7 @@ const telegramReplyLimit = 4096;
 export const telegramChannel: ChannelModule = {
   id: "telegram",
   source: "photon",
+  isSetUp: () => env.PHOTON_TELEGRAM_BOT_USERNAME !== "",
   connectHint: "connect Telegram in Settings",
   connect: {
     kind: "link",

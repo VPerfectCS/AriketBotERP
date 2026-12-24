@@ -1,8 +1,9 @@
 import "server-only";
 import type { BetterMemory } from "@bettermemory/core";
-import { createGateway, type LanguageModel, type ToolSet } from "ai";
+import type { LanguageModel, ToolSet } from "ai";
 import { env } from "~/env";
 import type { PrismaClient } from "~/generated/prisma/client";
+import { currentModel } from "~/server/ai/current-model";
 import { db } from "~/server/db";
 import { composioClient } from "~/server/clients/composio";
 import {
@@ -27,34 +28,29 @@ export type AgentDeps = {
   }) => Promise<{ release: () => Promise<void> }>;
 };
 
-const cache: { deps?: Promise<AgentDeps> } = {};
+type LastingDeps = Omit<AgentDeps, "model">;
+const cache: { deps?: Promise<LastingDeps> } = {};
 
-const buildDefaultAgentDeps = async (): Promise<AgentDeps> => {
-  const gateway = createGateway(
-    env.AI_GATEWAY_API_KEY ? { apiKey: env.AI_GATEWAY_API_KEY } : {},
-  );
-  const composio = composioClient();
-  return {
-    db,
-    model: gateway(env.BOTSTACK_DEFAULT_MODEL),
-    composioTools: async (ownerId) => {
-      const session = await composio.create(
-        composioUserId(ownerId),
-        composioSessionConfig(),
-      );
-      return session.tools();
-    },
-    memory: await createMemory(db),
-    enforceRateLimit,
-    acquireBotLock,
-  };
-};
+const buildLastingDeps = async (): Promise<LastingDeps> => ({
+  db,
+  composioTools: async (ownerId) => {
+    if (env.COMPOSIO_API_KEY === undefined) return {};
+    const session = await composioClient().create(
+      composioUserId(ownerId),
+      composioSessionConfig(),
+    );
+    return session.tools();
+  },
+  memory: await createMemory(db),
+  enforceRateLimit,
+  acquireBotLock,
+});
 
-/** The real model through AI Gateway, Composio, Better Memory on Postgres and Redis limits; built once. */
-export const defaultAgentDeps = () => {
-  cache.deps ??= buildDefaultAgentDeps().catch((error: unknown) => {
+/** The model chosen in Settings, Composio when it is set up, Better Memory on Postgres and Redis limits. */
+export const defaultAgentDeps = async (): Promise<AgentDeps> => {
+  cache.deps ??= buildLastingDeps().catch((error: unknown) => {
     cache.deps = undefined;
     throw error;
   });
-  return cache.deps;
+  return { ...(await cache.deps), model: await currentModel(db) };
 };

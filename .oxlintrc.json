@@ -72,6 +72,14 @@
   },
   "overrides": [
     {
+      "files": ["bench/**"],
+      "rules": {
+        "botstack/no-process-env": "off",
+        "botstack/no-type-assertion": "off",
+        "max-lines": "off"
+      }
+    },
+    {
       "files": ["tools/lint/botstack/index.ts"],
       "rules": {
         "botstack/no-default-export": "off"
@@ -88,6 +96,7 @@
   ],
   "ignorePatterns": [
     ".next",
+    "bench/vendor",
     "node_modules",
     "coverage",
     "packages/open-bot-avatar"

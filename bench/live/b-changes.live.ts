@@ -327,6 +327,7 @@ describe(`a line cut during a write on Odoo ${version}`, () => {
     await expect(applyChange(client, change)).resolves.toEqual({
       ids: [id],
       different: [],
+      checked: true,
     });
     expect(line.seen.writes).toBe(1);
     await line.close();

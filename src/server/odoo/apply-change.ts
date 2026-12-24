@@ -4,93 +4,17 @@ import { z } from "zod";
 import { OdooUnknownOutcomeError } from "~/server/clients/odoo/errors";
 import type { OdooClient } from "~/server/clients/odoo/odoo-client";
 import type { Json } from "~/server/clients/odoo/odoo-post";
-import { isSameValue, toOdooValue } from "~/server/odoo/_utils/change-values";
-import { type FieldInfo, readFieldInfo } from "~/server/odoo/_utils/field-info";
-import { labelOf } from "~/server/odoo/_utils/value-labels";
+import { toOdooValue } from "~/server/odoo/_utils/change-values";
+import { readFieldInfo } from "~/server/odoo/_utils/field-info";
+import {
+  compare,
+  type Fields,
+  holdsAll,
+  readBack,
+} from "~/server/odoo/_utils/read-back";
 import { recordKindOf } from "~/server/odoo/business-areas";
 import type { ChangeResult, PreparedChange } from "~/server/odoo/change.schema";
 import { OdooRecordChangedError, OdooRequestError } from "~/server/odoo/errors";
-
-const records = z.array(z.record(z.string(), z.json()));
-type Fields = Record<string, FieldInfo>;
-
-const readBack = async (
-  client: OdooClient,
-  change: PreparedChange,
-  ids: number[],
-) =>
-  records.parse(
-    await client.call({
-      model: change.model,
-      method: "read",
-      ids,
-      args: {
-        fields: [
-          "display_name",
-          ...Object.keys(change.values),
-          ...(change.lines === null
-            ? []
-            : [recordKindOf(change.model)?.lines?.field ?? "id"]),
-        ],
-      },
-    }),
-  );
-
-const holdsAll = (
-  record: Record<string, Json>,
-  values: Record<string, Json>,
-  fields: Fields,
-) =>
-  Object.entries(values).every(([name, value]) => {
-    const info = fields[name];
-    return info !== undefined && isSameValue(value, record[name], info);
-  });
-
-/** Compares what Odoo now holds with what the person confirmed. */
-const compare = async (
-  client: OdooClient,
-  change: PreparedChange,
-  ids: number[],
-  fields: Fields,
-): Promise<ChangeResult> => {
-  const now = await readBack(client, change, ids);
-  const lineField = recordKindOf(change.model)?.lines?.field;
-  const different = await Promise.all(
-    now.flatMap((record) =>
-      Object.entries(change.values).flatMap(([name, value]) => {
-        const info = fields[name];
-        if (info === undefined || isSameValue(value, record[name], info))
-          return [];
-        return [
-          (async () => ({
-            record: String(record.display_name),
-            field: info.string,
-            before: await labelOf(client, value, info),
-            after: await labelOf(client, record[name], info),
-          }))(),
-        ];
-      }),
-    ),
-  );
-  const lines = lineField === undefined ? undefined : now[0]?.[lineField];
-  const wanted = change.lines?.length ?? 0;
-  const saved = Array.isArray(lines) ? lines.length : 0;
-  return {
-    ids,
-    different:
-      wanted > 0 && saved !== wanted
-        ? [
-            ...different,
-            {
-              record: String(now[0]?.display_name),
-              field: "Lines",
-              before: String(wanted),
-              after: String(saved),
-            },
-          ]
-        : different,
-  };
-};
 
 const odooValues = (values: Record<string, Json>, fields: Fields) =>
   Object.fromEntries(
@@ -127,8 +51,11 @@ const update = async (
   } catch (error) {
     if (!(error instanceof OdooUnknownOutcomeError)) throw error;
     // No answer came back: Odoo itself says whether the change is there. It is not sent again.
-    const after = await readBack(client, change, change.ids);
-    if (!after.every((record) => holdsAll(record, change.values, fields)))
+    const after = await readBack(client, change, change.ids).catch(() => null);
+    if (
+      after === null ||
+      !after.every((record) => holdsAll(record, change.values, fields))
+    )
       throw error;
   }
   return change.ids;
@@ -179,5 +106,10 @@ export const applyChange = async (
     change.operation === "update"
       ? await update(client, change, fields)
       : await create(client, change, fields);
-  return compare(client, change, ids, fields);
+  // It is saved by now: a failed look afterwards must never read as "nothing was changed".
+  return compare(client, change, ids, fields).catch(() => ({
+    ids,
+    different: [],
+    checked: false,
+  }));
 };

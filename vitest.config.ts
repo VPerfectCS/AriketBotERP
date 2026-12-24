@@ -13,12 +13,18 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Many tests start their own in-memory Postgres; more at once only fight over memory.
+    maxWorkers: 4,
+    testTimeout: 30_000,
     // `**/src` and `**/scripts` rather than one path per package, so this file holds as-is in a generated app.
     include: [
       "**/src/**/*.test.ts",
       "**/scripts/**/*.test.ts",
       "tools/**/*.test.ts",
     ],
-    env: { SKIP_ENV_VALIDATION: "1" },
+    env: {
+      SKIP_ENV_VALIDATION: "1",
+      BETTER_AUTH_SECRET: "only-for-tests-0123456789abcdefghij",
+    },
   },
 });

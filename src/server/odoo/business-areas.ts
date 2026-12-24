@@ -117,7 +117,7 @@ export const recordKinds: readonly RecordKind[] = [
     model: "account.move",
     label: "Invoice or bill",
     about:
-      "move_type out_invoice is a customer invoice, in_invoice a vendor bill, out_refund and in_refund credit notes. state draft, posted or cancel. Unpaid means payment_state in not_paid, partial; overdue also needs invoice_date_due before today. amount_residual is what is still owed.",
+      "move_type out_invoice is a customer invoice, in_invoice a vendor bill, out_refund and in_refund credit notes. state draft, posted or cancel. Always filter state = posted unless asked about drafts: a draft also has payment_state not_paid but nobody owes it yet. Unpaid means state = posted and payment_state in not_paid, partial; overdue also needs invoice_date_due before today. amount_residual is what is still owed.",
     fields: [
       "name",
       "partner_id",

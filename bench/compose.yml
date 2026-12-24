@@ -1,19 +1,100 @@
 # Test bench only. One Odoo at a time; ports are bound to this computer.
 name: erpbotbench
 x-odoo: &odoo
-  depends_on: {db: {condition: service_healthy}}
-  environment: {HOST: db, USER: odoo, PASSWORD: odoo}
+  depends_on: { db: { condition: service_healthy } }
+  environment: { HOST: db, USER: odoo, PASSWORD: odoo }
   mem_limit: 1600m
 services:
   db:
     image: postgres:16-alpine
     mem_limit: 1000m
-    command: ["postgres","-c","fsync=off","-c","synchronous_commit=off","-c","full_page_writes=off","-c","shared_buffers=256MB"]
-    environment: {POSTGRES_DB: postgres, POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo}
+    command:
+      [
+        "postgres",
+        "-c",
+        "fsync=off",
+        "-c",
+        "synchronous_commit=off",
+        "-c",
+        "full_page_writes=off",
+        "-c",
+        "shared_buffers=256MB",
+      ]
+    environment:
+      { POSTGRES_DB: postgres, POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo }
     volumes: ["pg:/var/lib/postgresql/data"]
-    healthcheck: {test: ["CMD-SHELL","pg_isready -U odoo -d postgres"], interval: 2s, timeout: 3s, retries: 40}
-  o17: {<<: *odoo, image: "odoo:17.0", ports: ["127.0.0.1:28117:8069"], volumes: ["./vendor/payroll-17:/mnt/extra-addons:ro","f17:/var/lib/odoo"], command: ["odoo","-d","b17","--db-filter=^b17$$","--max-cron-threads=0","--workers=0"]}
-  o18: {<<: *odoo, image: "odoo:18.0", ports: ["127.0.0.1:28118:8069"], volumes: ["./vendor/payroll-18:/mnt/extra-addons:ro","f18:/var/lib/odoo"], command: ["odoo","-d","b18","--db-filter=^b18$$","--max-cron-threads=0","--workers=0"]}
-  o19: {<<: *odoo, image: "odoo:19.0", ports: ["127.0.0.1:28119:8069"], volumes: ["./vendor/payroll-19:/mnt/extra-addons:ro","f19:/var/lib/odoo"], command: ["odoo","-d","b19","--db-filter=^b19$$","--max-cron-threads=0","--workers=0"]}
-  o20: {<<: *odoo, image: "odoo:20.0", ports: ["127.0.0.1:28120:8069"], volumes: ["f20:/var/lib/odoo"], command: ["odoo","-d","b20","--db-filter=^b20$$","--max-cron-threads=0","--workers=0"]}
-volumes: {pg: {}, f17: {}, f18: {}, f19: {}, f20: {}}
+    healthcheck:
+      {
+        test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"],
+        interval: 2s,
+        timeout: 3s,
+        retries: 40,
+      }
+  o17:
+    {
+      <<: *odoo,
+      image: "odoo:17.0",
+      ports: ["127.0.0.1:28117:8069"],
+      volumes:
+        ["./vendor/payroll-17:/mnt/extra-addons:ro", "f17:/var/lib/odoo"],
+      command:
+        [
+          "odoo",
+          "-d",
+          "b17",
+          "--db-filter=^b17$$",
+          "--max-cron-threads=0",
+          "--workers=0",
+        ],
+    }
+  o18:
+    {
+      <<: *odoo,
+      image: "odoo:18.0",
+      ports: ["127.0.0.1:28118:8069"],
+      volumes:
+        ["./vendor/payroll-18:/mnt/extra-addons:ro", "f18:/var/lib/odoo"],
+      command:
+        [
+          "odoo",
+          "-d",
+          "b18",
+          "--db-filter=^b18$$",
+          "--max-cron-threads=0",
+          "--workers=0",
+        ],
+    }
+  o19:
+    {
+      <<: *odoo,
+      image: "odoo:19.0",
+      ports: ["127.0.0.1:28119:8069"],
+      volumes:
+        ["./vendor/payroll-19:/mnt/extra-addons:ro", "f19:/var/lib/odoo"],
+      command:
+        [
+          "odoo",
+          "-d",
+          "b19",
+          "--db-filter=^b19$$",
+          "--max-cron-threads=0",
+          "--workers=0",
+        ],
+    }
+  o20:
+    {
+      <<: *odoo,
+      image: "odoo:20.0",
+      ports: ["127.0.0.1:28120:8069"],
+      volumes: ["f20:/var/lib/odoo"],
+      command:
+        [
+          "odoo",
+          "-d",
+          "b20",
+          "--db-filter=^b20$$",
+          "--max-cron-threads=0",
+          "--workers=0",
+        ],
+    }
+volumes: { pg: {}, f17: {}, f18: {}, f19: {}, f20: {} }

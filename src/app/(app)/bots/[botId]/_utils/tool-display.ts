@@ -82,6 +82,20 @@ export const describeTool = (
     const command = bash.safeParse(input).data?.command;
     if (command) return clip(command, 80);
   }
+  if (name === "odoo_search" || name === "odoo_total")
+    return phrase(
+      status,
+      "Looking in Odoo",
+      "Looked in Odoo",
+      "Couldn't read Odoo",
+    );
+  if (name === "odoo_propose_change")
+    return phrase(
+      status,
+      "Preparing a change for you to check",
+      "Prepared a change for you to check",
+      "Couldn't prepare the change",
+    );
   const stated =
     thought.safeParse(input).data?.thought ??
     query.safeParse(input).data?.query;

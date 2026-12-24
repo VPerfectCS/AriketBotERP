@@ -28,5 +28,7 @@ export const changeResult = z.object({
   ids: z.array(z.number()),
   /** Fields Odoo saved with another value than the one confirmed. */
   different: z.array(changeRow),
+  /** False when Odoo saved it but could not be read afterwards, so the values were not compared. */
+  checked: z.boolean(),
 });
 export type ChangeResult = z.infer<typeof changeResult>;

@@ -9,6 +9,10 @@ const messages = new Map<string, string>([
     "INVALID_EMAIL_OR_PASSWORD",
     "That email and password don't match. Check them and try again.",
   ],
+  [
+    "SIGNUP_CLOSED",
+    "New accounts are closed here. Ask your administrator to add you.",
+  ],
   ["USER_ALREADY_EXISTS", emailTakenMessage],
   ["USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL", emailTakenMessage],
   [

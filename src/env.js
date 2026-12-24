@@ -1,9 +1,6 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
-
-const defaultModel = "anthropic/claude-opus-5.5";
-const gatewayKeyMessage =
-  "AI_GATEWAY_API_KEY is required, for example the key from your Vercel AI Gateway";
+import { aiProviderIds } from "./server/settings/ai-providers.schema.ts";
 
 const serverSchema = {
   DATABASE_URL: z.url({
@@ -29,29 +26,31 @@ const serverSchema = {
     error:
       "BETTER_AUTH_URL must be the app's public URL, for example http://localhost:3000",
   }),
-  COMPOSIO_API_KEY: z
-    .string({
-      error:
-        "COMPOSIO_API_KEY is required, for example the key from your Composio dashboard",
-    })
-    .min(1, {
-      error:
-        "COMPOSIO_API_KEY is required, for example the key from your Composio dashboard",
-    }),
-  // Required unless on Vercel or VERCEL_OIDC_TOKEN is set, checked in createFinalSchema.
-  AI_GATEWAY_API_KEY: z
+  // Optional: without it the bot has Odoo, memory and routines, but no other apps.
+  COMPOSIO_API_KEY: z.string().min(1).optional(),
+  // Encrypts saved API keys. Without it a key derived from BETTER_AUTH_SECRET does.
+  ARIKET_SECRET_KEY: z
     .string()
-    .min(1, { error: gatewayKeyMessage })
+    .min(32, {
+      error:
+        "ARIKET_SECRET_KEY must be at least 32 characters, for example the output of `openssl rand -base64 32`",
+    })
     .optional(),
-  VERCEL_OIDC_TOKEN: z.string().min(1).optional(),
-  // Vercel sets VERCEL=1 at build and run time; functions get the OIDC token per request, not in process.env.
-  VERCEL: z.string().optional(),
-  BOTSTACK_DEFAULT_MODEL: z
-    .string()
-    .regex(/^[a-z0-9-]+\/[a-z0-9.-]+$/, {
-      error: `BOTSTACK_DEFAULT_MODEL must be a provider-prefixed model id, for example ${defaultModel}`,
-    })
-    .default(defaultModel),
+  // Only this address may create the first account, which becomes the administrator.
+  ARIKET_ADMIN_EMAIL: z
+    .email({ error: "ARIKET_ADMIN_EMAIL must be an email address" })
+    .optional(),
+  ARIKET_OPEN_SIGNUP: z.stringbool().default(false),
+  // Allows http:// Odoo addresses, for a server on the same private network.
+  ARIKET_ALLOW_HTTP_ODOO: z.stringbool().default(false),
+  AI_PROVIDER: z.enum(aiProviderIds).optional(),
+  AI_MODEL: z.string().min(1).optional(),
+  AI_API_KEY: z.string().min(1).optional(),
+  AI_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
+  AI_FALLBACK_PROVIDER: z.enum(aiProviderIds).optional(),
+  AI_FALLBACK_MODEL: z.string().min(1).optional(),
+  AI_FALLBACK_API_KEY: z.string().min(1).optional(),
+  AI_FALLBACK_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
   VERCEL_URL: z
     .string()
     .regex(/^[^/:]+$/, {
@@ -102,10 +101,18 @@ export function createBotstackEnv(runtimeEnv, options = {}) {
       BETTER_AUTH_SECRET: runtimeEnv.BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: runtimeEnv.BETTER_AUTH_URL,
       COMPOSIO_API_KEY: runtimeEnv.COMPOSIO_API_KEY,
-      AI_GATEWAY_API_KEY: runtimeEnv.AI_GATEWAY_API_KEY,
-      VERCEL_OIDC_TOKEN: runtimeEnv.VERCEL_OIDC_TOKEN,
-      VERCEL: runtimeEnv.VERCEL,
-      BOTSTACK_DEFAULT_MODEL: runtimeEnv.BOTSTACK_DEFAULT_MODEL,
+      ARIKET_SECRET_KEY: runtimeEnv.ARIKET_SECRET_KEY,
+      ARIKET_ADMIN_EMAIL: runtimeEnv.ARIKET_ADMIN_EMAIL,
+      ARIKET_OPEN_SIGNUP: runtimeEnv.ARIKET_OPEN_SIGNUP,
+      ARIKET_ALLOW_HTTP_ODOO: runtimeEnv.ARIKET_ALLOW_HTTP_ODOO,
+      AI_PROVIDER: runtimeEnv.AI_PROVIDER,
+      AI_MODEL: runtimeEnv.AI_MODEL,
+      AI_API_KEY: runtimeEnv.AI_API_KEY,
+      AI_BASE_URL: runtimeEnv.AI_BASE_URL,
+      AI_FALLBACK_PROVIDER: runtimeEnv.AI_FALLBACK_PROVIDER,
+      AI_FALLBACK_MODEL: runtimeEnv.AI_FALLBACK_MODEL,
+      AI_FALLBACK_API_KEY: runtimeEnv.AI_FALLBACK_API_KEY,
+      AI_FALLBACK_BASE_URL: runtimeEnv.AI_FALLBACK_BASE_URL,
       VERCEL_URL: runtimeEnv.VERCEL_URL,
       PHOTON_PROJECT_ID: runtimeEnv.PHOTON_PROJECT_ID,
       PHOTON_API_KEY: runtimeEnv.PHOTON_API_KEY,
@@ -116,18 +123,6 @@ export function createBotstackEnv(runtimeEnv, options = {}) {
     },
     skipValidation,
     isServer,
-    // In the browser `shape` holds only shared variables, so the gateway check would always fail there.
-    createFinalSchema: (shape) =>
-      z
-        .object(shape)
-        .refine(
-          (values) =>
-            !("AI_GATEWAY_API_KEY" in shape) ||
-            Boolean(values.AI_GATEWAY_API_KEY) ||
-            Boolean(values.VERCEL_OIDC_TOKEN) ||
-            values.VERCEL === "1",
-          { error: gatewayKeyMessage, path: ["AI_GATEWAY_API_KEY"] },
-        ),
     emptyStringAsUndefined: true,
     onValidationError: (issues) => {
       const problems = issues.map((issue) => issue.message).join("\n");
@@ -144,10 +139,18 @@ export const env = createBotstackEnv(
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     COMPOSIO_API_KEY: process.env.COMPOSIO_API_KEY,
-    AI_GATEWAY_API_KEY: process.env.AI_GATEWAY_API_KEY,
-    VERCEL_OIDC_TOKEN: process.env.VERCEL_OIDC_TOKEN,
-    VERCEL: process.env.VERCEL,
-    BOTSTACK_DEFAULT_MODEL: process.env.BOTSTACK_DEFAULT_MODEL,
+    ARIKET_SECRET_KEY: process.env.ARIKET_SECRET_KEY,
+    ARIKET_ADMIN_EMAIL: process.env.ARIKET_ADMIN_EMAIL,
+    ARIKET_OPEN_SIGNUP: process.env.ARIKET_OPEN_SIGNUP,
+    ARIKET_ALLOW_HTTP_ODOO: process.env.ARIKET_ALLOW_HTTP_ODOO,
+    AI_PROVIDER: process.env.AI_PROVIDER,
+    AI_MODEL: process.env.AI_MODEL,
+    AI_API_KEY: process.env.AI_API_KEY,
+    AI_BASE_URL: process.env.AI_BASE_URL,
+    AI_FALLBACK_PROVIDER: process.env.AI_FALLBACK_PROVIDER,
+    AI_FALLBACK_MODEL: process.env.AI_FALLBACK_MODEL,
+    AI_FALLBACK_API_KEY: process.env.AI_FALLBACK_API_KEY,
+    AI_FALLBACK_BASE_URL: process.env.AI_FALLBACK_BASE_URL,
     VERCEL_URL: process.env.VERCEL_URL,
     PHOTON_PROJECT_ID: process.env.PHOTON_PROJECT_ID,
     PHOTON_API_KEY: process.env.PHOTON_API_KEY,

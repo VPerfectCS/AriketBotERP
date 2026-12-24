@@ -16,21 +16,23 @@ export const list = protectedProcedure
     const now = new Date();
     return {
       channels: await Promise.all(
-        channelModules.map(async (module) => {
-          const link = links.find(
-            (candidate) => candidate.channel === module.id,
-          );
-          if (link === undefined) return { id: module.id, connected: null };
-          return {
-            id: module.id,
-            connected: describeChannelLink(link),
-            pending: await describeSlackPending(ctx.db, {
-              ownerId: ctx.session.user.id,
-              link,
-              now,
-            }),
-          };
-        }),
+        channelModules
+          .filter((module) => module.isSetUp?.() ?? true)
+          .map(async (module) => {
+            const link = links.find(
+              (candidate) => candidate.channel === module.id,
+            );
+            if (link === undefined) return { id: module.id, connected: null };
+            return {
+              id: module.id,
+              connected: describeChannelLink(link),
+              pending: await describeSlackPending(ctx.db, {
+                ownerId: ctx.session.user.id,
+                link,
+                now,
+              }),
+            };
+          }),
       ),
     };
   });

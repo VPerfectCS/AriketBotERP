@@ -3,6 +3,7 @@ import superjson from "superjson";
 
 import { auth } from "~/server/better-auth";
 import { db } from "~/server/db";
+import { NotAdminError } from "~/server/settings/errors";
 import { BotstackError, toTRPCError, UnauthorizedError } from "~/server/errors";
 
 /**
@@ -82,4 +83,14 @@ export const protectedProcedure = publicProcedure.use(({ ctx, next }) => {
       session: { ...ctx.session, user: ctx.session.user },
     },
   });
+});
+
+/** For administrators only. The role is read each time, so taking it away works at once. */
+export const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  const user = await ctx.db.user.findUnique({
+    where: { id: ctx.session.user.id },
+    select: { role: true },
+  });
+  if (user?.role !== "admin") throw new NotAdminError();
+  return next();
 });

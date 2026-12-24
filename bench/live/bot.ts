@@ -1,0 +1,134 @@
+import { writeFileSync } from "node:fs";
+import { vi } from "vitest";
+import { z } from "zod";
+import type { AgentDeps } from "~/server/agent/agent-deps";
+import { runBotTurn } from "~/server/agent/run-bot-turn";
+import { currentModel } from "~/server/ai/current-model";
+import { createRateLimiter } from "~/server/clients/rate-limit";
+import { secretBox } from "~/server/clients/secret-box";
+import { createMemory } from "~/server/memory/memory";
+import { createMemoryFiles } from "~/server/memory/memory-files";
+import type { AiChoice } from "~/server/settings/ai-settings.schema";
+import { saveAiSettings } from "~/server/settings/ai-settings";
+import { createFakeRedis } from "~/server/testing/fake-redis";
+import { createTestDb } from "~/server/testing/test-db";
+import { database, loginOf, type Person, seed, version } from "./bench";
+
+/** The whole bot against the bench: real AI, real Odoo, its own in-memory app database. */
+export const createLiveBot = async (ai: {
+  main: { choice: AiChoice; apiKey: string };
+  fallback: { choice: AiChoice; apiKey: string } | null;
+}) => {
+  const { db, close } = await createTestDb();
+  const quiet = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+  const memory = await createMemory(db);
+  await createMemoryFiles(db);
+  quiet.mockRestore();
+  await saveAiSettings(db, "main", {
+    ...ai.main.choice,
+    apiKey: ai.main.apiKey,
+  });
+  if (ai.fallback !== null)
+    await saveAiSettings(db, "fallback", {
+      ...ai.fallback.choice,
+      apiKey: ai.fallback.apiKey,
+    });
+  const limiter = createRateLimiter(createFakeRedis().store);
+  const deps: AgentDeps = {
+    db,
+    model: await currentModel(db),
+    composioTools: async () => ({}),
+    memory,
+    enforceRateLimit: async () => undefined,
+    acquireBotLock: limiter.acquireBotLock,
+  };
+  const count = { value: 0 };
+  const results: object[] = [];
+
+  /** A fresh person with a fresh bot, linked to the bench as `person`. */
+  const newBot = async (person: Person) => {
+    count.value += 1;
+    const id = `${person}-${count.value}`;
+    await db.user.create({
+      data: { id, name: person, email: `${id}@example.com` },
+    });
+    await db.bot.create({
+      data: {
+        id,
+        ownerId: id,
+        name: "Nova",
+        nameKey: "nova",
+        palette: "teal",
+        shape: "ghost",
+      },
+    });
+    await db.thread.create({ data: { id, botId: id } });
+    const login = await loginOf(person);
+    await db.odooConnection.create({
+      data: {
+        ownerId: id,
+        name: "Bench",
+        origin: login.origin,
+        database,
+        login: `${person}@bench.test`,
+        keyCipher: secretBox().seal(seed.keys[person], `odoo ${id}`),
+        version: login.version,
+        uid: login.uid,
+      },
+    });
+    return id;
+  };
+
+  const ask = async (botId: string, text: string) => {
+    const startedAt = performance.now();
+    const turn = await runBotTurn(
+      {
+        botId,
+        source: { kind: "chat", threadId: botId, channel: "web" },
+        messages: [
+          {
+            id: `${botId}-${startedAt}`,
+            role: "user",
+            parts: [{ type: "text", text }],
+          },
+        ],
+      },
+      deps,
+    );
+    await turn.finished;
+    const failure = await turn.failureMessage;
+    const steps = await turn.steps;
+    const usage = await turn.totalUsage;
+    const answer = steps.at(-1)?.text ?? "";
+    const result = {
+      question: text,
+      answer,
+      failure,
+      seconds: Math.round((performance.now() - startedAt) / 100) / 10,
+      steps: steps.length,
+      tools: steps.flatMap((step) =>
+        step.toolCalls.map(
+          (call) =>
+            `${call.toolName} ${JSON.stringify(z.json().parse(call.input))}`,
+        ),
+      ),
+      tokensIn: usage.inputTokens,
+      tokensOut: usage.outputTokens,
+    };
+    results.push(result);
+    return result;
+  };
+
+  return {
+    db,
+    newBot,
+    ask,
+    close: async (name: string) => {
+      writeFileSync(
+        new URL(`../run/bot-${version}-${name}.json`, import.meta.url),
+        JSON.stringify(results, null, 1),
+      );
+      await close();
+    },
+  };
+};

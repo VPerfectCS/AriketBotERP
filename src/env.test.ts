@@ -7,18 +7,25 @@ const requiredEnv = {
   REDIS_URL: "redis://localhost:6379",
   BETTER_AUTH_SECRET: "a-secret-of-at-least-32-characters-long",
   BETTER_AUTH_URL: "http://localhost:3000",
-  COMPOSIO_API_KEY: "composio-key",
-  AI_GATEWAY_API_KEY: "gateway-key",
 };
 
 describe("createBotstackEnv", () => {
-  it("rejects a model id without a provider prefix", () => {
+  it("rejects an AI provider it doesn't know", () => {
     expect(() =>
-      createBotstackEnv({
-        ...requiredEnv,
-        BOTSTACK_DEFAULT_MODEL: "claude-opus",
-      }),
-    ).toThrowError(/BOTSTACK_DEFAULT_MODEL.*anthropic\/claude-opus-5\.5/s);
+      createBotstackEnv({ ...requiredEnv, AI_PROVIDER: "skynet" }),
+    ).toThrowError();
+  });
+
+  it("keeps signup closed and http Odoo off unless switched on", () => {
+    const safe = createBotstackEnv(requiredEnv);
+    expect([safe.ARIKET_OPEN_SIGNUP, safe.ARIKET_ALLOW_HTTP_ODOO]).toEqual([
+      false,
+      false,
+    ]);
+    expect(
+      createBotstackEnv({ ...requiredEnv, ARIKET_OPEN_SIGNUP: "false" })
+        .ARIKET_OPEN_SIGNUP,
+    ).toBe(false);
   });
 
   it("rejects a database url that is not Postgres", () => {
@@ -46,12 +53,6 @@ describe("createBotstackEnv", () => {
         REDIS_URL: "rediss://default:pw@host:6379",
       }).REDIS_URL,
     ).toBe("rediss://default:pw@host:6379");
-  });
-
-  it("defaults the model", () => {
-    expect(createBotstackEnv(requiredEnv).BOTSTACK_DEFAULT_MODEL).toBe(
-      "anthropic/claude-opus-5.5",
-    );
   });
 });
 
@@ -101,27 +102,5 @@ describe("createBotstackEnv during next build", () => {
       createBotstackEnv(requiredEnv, { nextPhase: "phase-production-build" })
         .DATABASE_URL,
     ).toBe(requiredEnv.DATABASE_URL);
-  });
-
-  it("accepts the Vercel OIDC token in place of the AI Gateway key", () => {
-    const { AI_GATEWAY_API_KEY: _key, ...withoutKey } = requiredEnv;
-    expect(
-      createBotstackEnv({ ...withoutKey, VERCEL_OIDC_TOKEN: "x" })
-        .AI_GATEWAY_API_KEY,
-    ).toBeUndefined();
-  });
-
-  it("accepts a Vercel deployment, whose functions get the OIDC token per request", () => {
-    const { AI_GATEWAY_API_KEY: _key, ...withoutKey } = requiredEnv;
-    expect(
-      createBotstackEnv({ ...withoutKey, VERCEL: "1" }).AI_GATEWAY_API_KEY,
-    ).toBeUndefined();
-  });
-
-  it("requires the AI Gateway key when there is no OIDC token", () => {
-    const { AI_GATEWAY_API_KEY: _key, ...withoutKey } = requiredEnv;
-    expect(() => createBotstackEnv(withoutKey)).toThrowError(
-      /AI_GATEWAY_API_KEY is required, for example the key from your Vercel AI Gateway/,
-    );
   });
 });
