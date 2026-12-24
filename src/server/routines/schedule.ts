@@ -10,7 +10,17 @@ const minimumGapMilliseconds = 15 * 60 * 1000;
 const occurrencesChecked = 200;
 const frequencyCheckStart = new Date("2027-01-01T00:00:00Z");
 
-const knownTimeZones = new Set([...Intl.supportedValuesOf("timeZone"), "UTC"]);
+/** Any IANA name. `Intl.supportedValuesOf` lists one name per zone, which leaves out Asia/Kolkata. */
+export const isKnownTimeZone = (timezone: string) => {
+  // Fixed offsets such as +05:30 are no zone names.
+  if (!/^[a-z]/i.test(timezone)) return false;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: timezone }).format();
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 type ScheduleInput = { cron: string; timezone: string };
 
@@ -26,7 +36,7 @@ function parseCron(input: ScheduleInput, currentDate: Date) {
 }
 
 export function checkRoutineSchedule(input: ScheduleInput): void {
-  if (!knownTimeZones.has(input.timezone)) throw new InvalidTimeZoneError();
+  if (!isKnownTimeZone(input.timezone)) throw new InvalidTimeZoneError();
   const expression = parseCron(input, frequencyCheckStart);
   const times = expression
     .take(occurrencesChecked)

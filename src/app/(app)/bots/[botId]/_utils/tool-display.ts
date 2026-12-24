@@ -96,6 +96,13 @@ export const describeTool = (
       "Prepared a change for you to check",
       "Couldn't prepare the change",
     );
+  if (name === "read_company_note")
+    return phrase(
+      status,
+      "Reading a company note",
+      "Read a company note",
+      "Couldn't read the company note",
+    );
   const stated =
     thought.safeParse(input).data?.thought ??
     query.safeParse(input).data?.query;

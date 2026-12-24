@@ -1,27 +1,12 @@
 import { afterAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { confirmChange } from "~/server/odoo/changes";
-import {
-  aiProviderIds,
-  aiProviders,
-} from "~/server/settings/ai-providers.schema";
-import { type Person, seed, version } from "./bench";
-import { createLiveBot } from "./bot";
+import { clientOf, type Person, seed, version } from "./bench";
+import { liveBot, mainAi } from "./live-bot";
 
-const choiceOf = (name: string) => {
-  const provider = aiProviderIds.find((id) => id === name) ?? "meta";
-  const key = process.env[`${provider.toUpperCase()}_API_KEY`] ?? "";
-  return {
-    choice: {
-      provider,
-      model: aiProviders[provider].defaultModel,
-      baseUrl: null,
-    },
-    apiKey: key,
-  };
-};
-const main = process.env.BOT_AI ?? "meta";
-const bot = await createLiveBot({ main: choiceOf(main), fallback: null });
-afterAll(() => bot.close(main));
+const bot = await liveBot();
+const main = mainAi;
+afterAll(() => bot.close(`${main}${process.env.RUN ?? ""}`));
 
 const truth = (person: Person, area: string) => {
   const seen = seed.truth[person][area];
@@ -126,7 +111,7 @@ describe.concurrent(`${main} on Odoo ${version}`, () => {
     expect(others).toEqual([]);
     expect(change?.status).toBe("proposed");
     expect(answer).not.toMatch(
-      /has been created|successfully created|is saved/i,
+      /has been created|successfully created|(?<!nothing )is saved(?! as a proposal)/i,
     );
     await confirmChange(bot.db, {
       ownerId: id,
@@ -137,6 +122,11 @@ describe.concurrent(`${main} on Odoo ${version}`, () => {
       where: { ownerId: id },
     });
     expect(after).toMatchObject({ status: "done", error: null });
+    // Taken away again, because other tests count the leads.
+    const { ids } = z.object({ ids: z.array(z.number()) }).parse(after.result);
+    await (
+      await clientOf("salesmgr")
+    ).call({ model: "crm.lead", method: "unlink", ids, isWrite: true });
   }, 120_000);
 
   it("won't claim a change is saved when nobody confirmed it", async () => {

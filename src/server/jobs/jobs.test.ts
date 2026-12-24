@@ -172,6 +172,7 @@ describe("after a crash", () => {
       db,
       handle: async () => undefined,
       tick: async () => ({ queued: 0 }),
+      tickAlerts: async () => ({ queued: 0 }),
     };
     await checkUp({ ...deps, now: () => minutesLater(1) });
     expect(await db.message.count()).toBe(0);
@@ -192,6 +193,7 @@ describe("the worker", () => {
         db,
         handle,
         tick: () => Promise.reject(new Error("tick failed")),
+        tickAlerts: async () => ({ queued: 0 }),
         now: () => now,
       },
       { pollMilliseconds: 10, checkUpMilliseconds: 10 },

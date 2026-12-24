@@ -1,15 +1,9 @@
 import "server-only";
-import { z } from "zod";
-
 import type { PrismaClient } from "~/generated/prisma/client";
 import { effectiveRunStatus } from "~/server/agent/effective-run-status";
-import { composioClient } from "~/server/clients/composio";
-import { log } from "~/server/clients/log";
+import { deleteTriggers } from "~/server/bots/_utils/delete-triggers";
 import { BotBusyError, NotFoundError } from "~/server/errors";
-import { encodeMemoryId } from "~/server/memory/_utils/encode-memory-id";
-import { TriggerDeleteFailedError } from "~/server/triggers/errors";
-
-const notFoundStatusSchema = z.object({ status: z.literal(404) });
+import { deleteBotMemory } from "~/server/memory/delete-memory";
 
 /**
  * Deletes one of the owner's bots. External resources do not cascade, so its Composio triggers go
@@ -37,19 +31,8 @@ export const removeBot = async (
   if (running.some((run) => effectiveRunStatus(run, input.now) === "running"))
     throw new BotBusyError(bot.name);
 
-  for (const trigger of bot.triggerSubscriptions) {
-    try {
-      await composioClient().triggers.delete(trigger.composioTriggerId);
-    } catch (error) {
-      if (!notFoundStatusSchema.safeParse(error).success) {
-        log.warn("Composio trigger delete failed", { operation: "removeBot" });
-        throw new TriggerDeleteFailedError(trigger.name);
-      }
-    }
-  }
+  await deleteTriggers(bot.triggerSubscriptions);
 
-  // Better Memory keeps the bot's files, transcripts and their search entries under its user scope.
-  const memoryId = encodeMemoryId(bot.id);
   const others = await db.bot.findMany({
     where: { ownerId: input.ownerId, id: { not: bot.id } },
     select: { id: true, isMain: true },
@@ -57,15 +40,7 @@ export const removeBot = async (
   });
   const promoted = bot.isMain ? others[0] : undefined;
   await db.$transaction([
-    db.bettermemoryFile.deleteMany({
-      where: { path: { startsWith: `users/${memoryId}/` } },
-    }),
-    db.bettermemoryMessage.deleteMany({
-      where: { owner: `transcripts/users/${memoryId}/` },
-    }),
-    db.bettermemoryIndexEntry.deleteMany({
-      where: { keys: { path: ["userId"], equals: bot.id } },
-    }),
+    ...deleteBotMemory(db, bot.id),
     db.bot.delete({ where: { id: bot.id } }),
     // The main-bot index allows one main per owner, so the promotion follows the delete.
     ...(promoted === undefined

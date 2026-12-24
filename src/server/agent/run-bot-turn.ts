@@ -19,6 +19,7 @@ import { userMessageOf } from "~/server/agent/_utils/user-message-of";
 import { defaultAgentDeps, type AgentDeps } from "~/server/agent/agent-deps";
 import { buildTools } from "~/server/agent/build-tools";
 import { TurnStoppedError, TurnTooLongError } from "~/server/agent/errors";
+import { lastWords } from "~/server/agent/_utils/last-words";
 import { modelInputOf } from "~/server/agent/model-input";
 import { persistMessages } from "~/server/agent/persist-messages";
 import type { RunSource } from "~/server/agent/run-source";
@@ -32,7 +33,8 @@ import { withTimeLimit } from "~/server/_utils/with-time-limit";
 import { BotBusyError, NotFoundError } from "~/server/errors";
 import { memoryIds } from "~/server/identity";
 import { createMemoryFiles } from "~/server/memory/memory-files";
-import { odooInstructions } from "~/server/odoo/odoo-instructions";
+import { companyKnowledge } from "~/server/knowledge/company-knowledge";
+import { odooBriefing } from "~/server/odoo/odoo-briefing";
 import { odooTools } from "~/server/odoo/odoo-tools";
 import { deliverOutputTool } from "~/server/routines/deliver-output-tool";
 import { routineTools } from "~/server/routines/routine-tools";
@@ -46,6 +48,7 @@ const maxSteps = 20;
 const safeBotTools = [
   "odoo_search",
   "odoo_total",
+  "read_company_note",
   "list_routines",
   "list_triggers",
   "find_triggers",
@@ -148,6 +151,7 @@ export const runBotTurn = async (
           })
         : null;
     const outputSource = routine ?? trigger;
+    const knowledge = await companyKnowledge(db);
     const memory = await withMemory(agentDeps.memory, {
       ...memoryIds(bot, threadId),
       instructions: systemPrompt({
@@ -157,7 +161,12 @@ export const runBotTurn = async (
         routine: routine ?? undefined,
         trigger: trigger ?? undefined,
         memoryPrompt: memoryPreset.prompt,
-        odoo: await odooInstructions(db, bot, new Date()),
+        odoo: await odooBriefing(db, bot, {
+          now: new Date(),
+          ...lastWords(input.messages),
+          decide: input.source.kind === "chat" ? agentDeps.decide : undefined,
+        }),
+        knowledge: knowledge.instructions,
       }),
     });
     const deliveryFailures: string[] = [];
@@ -186,6 +195,7 @@ export const runBotTurn = async (
           files: await createMemoryFiles(db),
           bot: { id: bot.id, ownerId: bot.ownerId },
         }),
+        ...knowledge.tools,
         ...odooTools({
           db,
           bot,

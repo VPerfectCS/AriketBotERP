@@ -5,6 +5,8 @@ import { env } from "~/env";
 import type { PrismaClient } from "~/generated/prisma/client";
 import { currentModel } from "~/server/ai/current-model";
 import { db } from "~/server/db";
+import { currentDecide } from "~/server/decision/current-decide";
+import type { Decide } from "~/server/decision/decide";
 import { composioClient } from "~/server/clients/composio";
 import {
   acquireBotLock,
@@ -25,6 +27,8 @@ export type AgentDeps = {
   model: LanguageModel;
   composioTools: (ownerId: string) => Promise<ToolSet>;
   memory: BetterMemory;
+  /** Sorts a message before the main AI reads it; undefined when it is off. */
+  decide?: Decide;
   /** Undefined runs the turn untraced. */
   tracing?: TurnTracing;
   enforceRateLimit: (policy: RateLimitPolicy, ownerId: string) => Promise<void>;
@@ -34,7 +38,7 @@ export type AgentDeps = {
   }) => Promise<{ release: () => Promise<void> }>;
 };
 
-type LastingDeps = Omit<AgentDeps, "model" | "tracing">;
+type LastingDeps = Omit<AgentDeps, "model" | "tracing" | "decide">;
 const cache: { deps?: Promise<LastingDeps> } = {};
 
 const buildLastingDeps = async (): Promise<LastingDeps> => ({
@@ -58,10 +62,11 @@ export const defaultAgentDeps = async (): Promise<AgentDeps> => {
     cache.deps = undefined;
     throw error;
   });
-  const [lasting, model, tracing] = await Promise.all([
+  const [lasting, model, tracing, decide] = await Promise.all([
     cache.deps,
     currentModel(db),
     currentTracing(db),
+    currentDecide(db),
   ]);
-  return { ...lasting, model, tracing };
+  return { ...lasting, model, tracing, decide };
 };

@@ -52,7 +52,8 @@ export const recordKinds: readonly RecordKind[] = [
   {
     model: "res.partner",
     label: "Contact",
-    about: "Customers, vendors and people. Companies have is_company = true.",
+    about:
+      "Customers, vendors and people. Companies have is_company = true; from Odoo 20 it can't be set, Odoo derives it from the tax number (vat).",
     fields: ["name", "email", "phone", "city", "country_id", "is_company"],
     writable: [
       "name",

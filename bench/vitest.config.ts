@@ -1,10 +1,16 @@
 // Live tests against the Odoo test bench: BENCH=20 pnpm bench
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-import base from "../vitest.config.ts";
 
 export default defineConfig({
-  ...base,
+  resolve: {
+    alias: {
+      "~": fileURLToPath(new URL("../src", import.meta.url)),
+      "server-only": fileURLToPath(
+        new URL("../node_modules/server-only/empty.js", import.meta.url),
+      ),
+    },
+  },
   test: {
     environment: "node",
     include: ["live/**/*.live.ts"],

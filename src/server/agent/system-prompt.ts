@@ -61,6 +61,8 @@ export const systemPrompt = (input: {
   memoryPrompt: string | undefined;
   /** The linked Odoo databases and how to use them; undefined when there are none. */
   odoo?: string;
+  /** The administrator's notes about the company. */
+  knowledge?: string;
 }) =>
   [
     `You are ${input.botName}, a personal AI bot that works for ${input.ownerName}.`,
@@ -68,6 +70,7 @@ export const systemPrompt = (input: {
     "When a tool returns `ok: false`, tell your owner in plain words what went wrong and what they can do about it.",
     "When your owner has several accounts of an app and their message doesn't say which to use, ask them before you act.",
     input.odoo,
+    input.knowledge,
     input.memoryPrompt,
     sourceLine(input),
   ]

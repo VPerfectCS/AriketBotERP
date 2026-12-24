@@ -10,8 +10,8 @@ import { ThemeScript } from "~/design-system/theme/theme-script";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
-  title: "Botstack",
-  description: "Your personal AI bots.",
+  title: "AriketBotERP",
+  description: "Ask your Odoo in plain words.",
 };
 
 const geist = Geist({

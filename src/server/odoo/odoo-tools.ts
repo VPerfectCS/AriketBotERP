@@ -89,7 +89,7 @@ export const odooTools = ({
         const { id } = await proposeChange(db, {
           ownerId: bot.ownerId,
           botId: bot.id,
-          connectionId: connection.id,
+          connection,
           change,
           now: now(),
         });

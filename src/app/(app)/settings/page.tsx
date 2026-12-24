@@ -2,8 +2,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { AiSettings } from "~/app/(app)/settings/_components/ai-settings";
+import { Alerts } from "~/app/(app)/settings/_components/alerts";
 import { ChannelList } from "~/app/(app)/settings/_components/channel-list";
 import { Databases } from "~/app/(app)/settings/_components/databases";
+import { Decision } from "~/app/(app)/settings/_components/decision";
+import { Knowledge } from "~/app/(app)/settings/_components/knowledge";
 import { People } from "~/app/(app)/settings/_components/people";
 import { Tracing } from "~/app/(app)/settings/_components/tracing";
 import { Button } from "~/design-system/components/button";
@@ -51,6 +54,12 @@ export default async function SettingsPage({
           >
             <Databases />
           </PageSection>
+          <PageSection
+            title="Daily check"
+            description="Once a day your main bot looks through your databases and tells you what needs attention. It only reads."
+          >
+            <Alerts />
+          </PageSection>
           {admin ? (
             <>
               <PageSection
@@ -58,6 +67,18 @@ export default async function SettingsPage({
                 description="The service your bots think with, for everyone on this server."
               >
                 <AiSettings />
+              </PageSection>
+              <PageSection
+                title="Decision model"
+                description="Optional. A small, fast model sorts each question first, so the AI above has less to read."
+              >
+                <Decision />
+              </PageSection>
+              <PageSection
+                title="Company notes"
+                description="How your company works, its words and rules. Every bot on this server reads them, so write nothing here that only some people may know."
+              >
+                <Knowledge />
               </PageSection>
               <PageSection
                 title="People"

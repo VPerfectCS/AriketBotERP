@@ -6,6 +6,7 @@ import { runBotTurn } from "~/server/agent/run-bot-turn";
 import { currentModel } from "~/server/ai/current-model";
 import { createRateLimiter } from "~/server/clients/rate-limit";
 import { secretBox } from "~/server/clients/secret-box";
+import type { Decide } from "~/server/decision/decide";
 import { createMemory } from "~/server/memory/memory";
 import { createMemoryFiles } from "~/server/memory/memory-files";
 import type { AiChoice } from "~/server/settings/ai-settings.schema";
@@ -18,6 +19,7 @@ import { database, loginOf, type Person, seed, version } from "./bench";
 export const createLiveBot = async (ai: {
   main: { choice: AiChoice; apiKey: string };
   fallback: { choice: AiChoice; apiKey: string } | null;
+  decide?: Decide;
 }) => {
   const { db, close } = await createTestDb();
   const quiet = vi.spyOn(process.stdout, "write").mockReturnValue(true);
@@ -39,6 +41,7 @@ export const createLiveBot = async (ai: {
     model: await currentModel(db),
     composioTools: async () => ({}),
     memory,
+    decide: ai.decide,
     enforceRateLimit: async () => undefined,
     acquireBotLock: limiter.acquireBotLock,
   };
@@ -121,6 +124,7 @@ export const createLiveBot = async (ai: {
 
   return {
     db,
+    deps,
     newBot,
     ask,
     close: async (name: string) => {

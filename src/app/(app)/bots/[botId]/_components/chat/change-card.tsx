@@ -41,6 +41,8 @@ export function ChangeCard({ changeId }: { changeId: string }) {
   const options = trpc.odoo.changes.get.queryOptions(
     { id: changeId },
     {
+      // A change that is gone stays gone.
+      retry: (count, error) => error.data?.code !== "NOT_FOUND" && count < 3,
       refetchInterval: (query) =>
         query.state.data?.status === "sending"
           ? savingRefetchMilliseconds
@@ -68,7 +70,9 @@ export function ChangeCard({ changeId }: { changeId: string }) {
   if (change.isError)
     return (
       <Alert tone="caution">
-        This change couldn&apos;t be loaded. Nothing was saved from here.
+        {change.error.data?.code === "NOT_FOUND"
+          ? "This change is no longer kept here. Look in Odoo to see whether it was saved."
+          : "This change couldn't be loaded. Reload the page to see how it ended."}
       </Alert>
     );
   const { data } = change;

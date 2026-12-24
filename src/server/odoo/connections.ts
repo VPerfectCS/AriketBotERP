@@ -65,6 +65,7 @@ export const listConnections = (db: PrismaClient, ownerId: string) =>
       database: true,
       login: true,
       version: true,
+      uid: true,
     },
     orderBy: { createdAt: "asc" },
   });
@@ -74,9 +75,18 @@ export const removeConnection = async (
   ownerId: string,
   id: string,
 ) => {
-  const { count } = await db.odooConnection.deleteMany({
-    where: { id, ownerId },
-  });
+  // Its changes stay as history; one still waiting for an answer can't be sent any more.
+  const [, { count }] = await db.$transaction([
+    db.odooChange.updateMany({
+      where: { connectionId: id, ownerId, status: "proposed" },
+      data: {
+        status: "failed",
+        error: "This database was removed here before the change was saved.",
+        decidedAt: new Date(),
+      },
+    }),
+    db.odooConnection.deleteMany({ where: { id, ownerId } }),
+  ]);
   if (count === 0) throw new NotFoundError("database");
 };
 

@@ -3,6 +3,7 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { createGateway, wrapLanguageModel } from "ai";
+import { autoToolChoice } from "~/server/ai/_utils/auto-tool-choice";
 import { withoutRecursion } from "~/server/ai/_utils/without-recursion";
 import { aiProviders } from "~/server/settings/ai-providers.schema";
 import { log } from "~/server/clients/log";
@@ -27,14 +28,17 @@ export const createModel = (connection: AiConnection) => {
     }).chatModel(model),
     middleware: {
       specificationVersion: "v4",
-      transformParams: async ({ params }) => ({
-        ...params,
-        tools: params.tools?.map((item) =>
-          item.type === "function"
-            ? { ...item, inputSchema: withoutRecursion(item.inputSchema) }
-            : item,
-        ),
-      }),
+      transformParams: async ({ params: given }) => {
+        const params = provider === "meta" ? autoToolChoice(given) : given;
+        return {
+          ...params,
+          tools: params.tools?.map((item) =>
+            item.type === "function"
+              ? { ...item, inputSchema: withoutRecursion(item.inputSchema) }
+              : item,
+          ),
+        };
+      },
     },
   });
 };

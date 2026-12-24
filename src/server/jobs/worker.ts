@@ -15,6 +15,8 @@ type WorkerDeps = {
   handle: JobHandler;
   /** Queues the routines that are due. */
   tick: () => Promise<{ queued: number }>;
+  /** Queues the daily checks that are due. */
+  tickAlerts: () => Promise<{ queued: number }>;
   now: () => Date;
 };
 
@@ -36,6 +38,7 @@ export const checkUp = async (deps: WorkerDeps) => {
   await attempt("recover jobs", () => recoverJobs(deps.db, now));
   await attempt("end cut-off runs", () => endCutOffRuns(deps.db, now));
   await attempt("queue routines", deps.tick);
+  await attempt("queue alerts", deps.tickAlerts);
   await attempt("forget old jobs", () =>
     deps.db.job.deleteMany({
       where: {

@@ -1,5 +1,9 @@
 import "server-only";
-import type { OdooChange, PrismaClient } from "~/generated/prisma/client";
+import type {
+  OdooChange,
+  OdooConnection,
+  PrismaClient,
+} from "~/generated/prisma/client";
 import { OdooUnknownOutcomeError } from "~/server/clients/odoo/errors";
 import type { OdooClient } from "~/server/clients/odoo/odoo-client";
 import {
@@ -42,7 +46,7 @@ export const proposeChange = (
   input: {
     ownerId: string;
     botId: string;
-    connectionId: string;
+    connection: Pick<OdooConnection, "id" | "name" | "origin" | "database">;
     change: PreparedChange;
     now: Date;
   },
@@ -51,7 +55,10 @@ export const proposeChange = (
     data: {
       ownerId: input.ownerId,
       botId: input.botId,
-      connectionId: input.connectionId,
+      connectionId: input.connection.id,
+      databaseName: input.connection.name,
+      origin: input.connection.origin,
+      database: input.connection.database,
       change: input.change,
       expiresAt: new Date(input.now.getTime() + validMilliseconds),
     },
@@ -67,9 +74,6 @@ export const readChange = async (
 ) => {
   const row = await db.odooChange.findFirst({
     where: { id, ownerId },
-    include: {
-      connection: { select: { name: true, origin: true, database: true } },
-    },
   });
   if (row === null) throw new NotFoundError("change");
   const change = preparedChange.parse(row.change);
@@ -77,7 +81,11 @@ export const readChange = async (
   return {
     id: row.id,
     status,
-    database: row.connection,
+    database: {
+      name: row.databaseName,
+      origin: row.origin,
+      database: row.database,
+    },
     label: change.label,
     operation: change.operation,
     rows: change.rows,
@@ -123,6 +131,7 @@ export const confirmChange = async (
     include: { connection: true },
   });
   try {
+    if (row.connection === null) throw new NotFoundError("database");
     const result = await applyChange(
       open(row.connection),
       preparedChange.parse(row.change),
@@ -160,14 +169,13 @@ export const recentChanges = async (
     where: { botId },
     orderBy: { createdAt: "desc" },
     take: 5,
-    include: { connection: { select: { name: true } } },
   });
   return rows.map((row) => {
     const change = preparedChange.parse(row.change);
     const ids =
       row.result === null ? change.ids : changeResult.parse(row.result).ids;
     return {
-      database: row.connection.name,
+      database: row.databaseName,
       what: `${change.operation} ${change.model}`,
       ids,
       status: shownStatus(row, now),

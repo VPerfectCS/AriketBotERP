@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signupAllowed } from "~/server/accounts/signup";
 import { auth } from "~/server/better-auth";
 import { db } from "~/server/db";
+import { encodeMemoryId } from "~/server/memory/_utils/encode-memory-id";
 import { createTestCaller } from "~/server/testing/test-caller";
 
 vi.mock("~/server/db", async () => {
@@ -71,5 +72,63 @@ describe("accounts", () => {
     await expect(as(user.id).remove({ id: user.id })).rejects.toMatchObject({
       code: "CONFLICT",
     });
+  });
+
+  it("deletes a removed person's memory and nobody else's", async () => {
+    const { user } = await signUp("boss");
+    const { id } = await as(user.id).add(pat);
+    const remember = async (ownerId: string) => {
+      const bot = await db.bot.create({
+        data: {
+          ownerId,
+          name: "A",
+          nameKey: "a",
+          palette: "teal",
+          shape: "ghost",
+        },
+      });
+      const scopes = [
+        ["users", "userId", bot.id],
+        ["groups", "groupId", ownerId],
+      ] as const;
+      for (const [folder, key, scopeId] of scopes) {
+        const path = `${folder}/${encodeMemoryId(scopeId)}/`;
+        await db.bettermemoryFile.create({
+          data: { path: `${path}USER.md`, text: "x", etag: "1" },
+        });
+        await db.bettermemoryMessage.create({
+          data: {
+            owner: `transcripts/${path}`,
+            sessionId: "s",
+            id: "m",
+            role: "user",
+            text: "hi",
+          },
+        });
+        await db.bettermemoryIndexEntry.create({
+          data: {
+            collection: "transcripts",
+            id: scopeId,
+            keys: { [key]: scopeId },
+            trigrams: [],
+            vector: [],
+          },
+        });
+      }
+    };
+    await remember(id);
+    await remember(user.id);
+    await as(user.id).remove({ id });
+    const left = await Promise.all([
+      db.bettermemoryFile.count(),
+      db.bettermemoryMessage.count(),
+      db.bettermemoryIndexEntry.count(),
+    ]);
+    expect(left).toEqual([2, 2, 2]);
+    expect(
+      await db.bettermemoryFile.count({
+        where: { path: { startsWith: `groups/${encodeMemoryId(user.id)}/` } },
+      }),
+    ).toBe(1);
   });
 });

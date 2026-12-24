@@ -154,6 +154,33 @@ describe("odoo.changes", () => {
     expect(fake.odoo.seen.writes).toBe(0);
   });
 
+  it("keeps the history when the database is removed, and drops what was waiting", async () => {
+    const saved = await propose({ expected_revenue: 250 });
+    await as("one").changes.confirm({ id: saved });
+    const waiting = await propose({ expected_revenue: 300 });
+    const [shop] = await as("one").connections.list();
+    await as("two")
+      .connections.remove({ id: shop?.id ?? "" })
+      .catch(() => undefined);
+    expect((await as("one").changes.get({ id: waiting })).status).toBe(
+      "proposed",
+    );
+    await as("one").connections.remove({ id: shop?.id ?? "" });
+    expect(await as("one").changes.get({ id: saved })).toMatchObject({
+      status: "done",
+      database: { name: "Shop", database: "shop" },
+      rows: [{ after: "250" }],
+    });
+    expect(await as("one").changes.get({ id: waiting })).toMatchObject({
+      status: "failed",
+      error: expect.stringMatching(/was removed/),
+    });
+    await expect(
+      as("one").changes.confirm({ id: waiting }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(revenue()).toBe(250);
+  });
+
   it("gives a routine or trigger no way to propose", () => {
     expect(Object.keys(tools(false)).sort()).toEqual([
       "odoo_search",

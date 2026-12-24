@@ -1,22 +1,11 @@
 import "server-only";
-import { APICallError, generateText, tool } from "ai";
+import { generateText, tool } from "ai";
 import { z } from "zod";
+import { serviceRefusal } from "~/server/ai/_utils/service-refusal";
 import { createModel } from "~/server/ai/create-model";
 import type { AiConnection } from "~/server/settings/ai-settings.schema";
 
 const waitMilliseconds = 30_000;
-
-const reasonOf = (error: unknown) => {
-  if (!APICallError.isInstance(error))
-    return "The service didn't answer. Check the address and try again.";
-  if (error.statusCode === 401 || error.statusCode === 403)
-    return "The service didn't accept this API key.";
-  if (error.statusCode === 404)
-    return "The service doesn't know this model. Check its name.";
-  if (error.statusCode === 429)
-    return "The service says the limit or credit of this key is used up.";
-  return `The service refused the test (error ${error.statusCode ?? "unknown"}). Check the model's name.`;
-};
 
 /** Asks the model one invented question that needs a tool, because a bot is useless on a model without tools. */
 export const testConnection = async (connection: AiConnection) => {
@@ -43,6 +32,6 @@ export const testConnection = async (connection: AiConnection) => {
             "The model answered but didn't use the tool it was given, so it can't work with Odoo. Choose another model.",
         };
   } catch (error) {
-    return { ok: false as const, message: reasonOf(error) };
+    return { ok: false as const, message: serviceRefusal(error) };
   }
 };

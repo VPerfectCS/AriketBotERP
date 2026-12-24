@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { createBotstackEnv } from "~/env";
@@ -102,5 +103,19 @@ describe("createBotstackEnv during next build", () => {
       createBotstackEnv(requiredEnv, { nextPhase: "phase-production-build" })
         .DATABASE_URL,
     ).toBe(requiredEnv.DATABASE_URL);
+  });
+});
+
+describe(".env.example", () => {
+  it("names every variable of the app, and nothing it doesn't read", () => {
+    const read = (path: string) =>
+      readFileSync(new URL(path, import.meta.url), "utf8");
+    const schema = read("./env.js").split("const sharedSchema")[0] ?? "";
+    const known = [...schema.matchAll(/^ {2}([A-Z_]+):/gm)].map(([, n]) => n);
+    const [app = ""] = read("../.env.example").split("# @module");
+    const shown = [...app.matchAll(/^#? ?([A-Z_]+)=/gm)].map(([, n]) => n);
+    // Set by the host, not by a person.
+    const byHost = ["PORT", "VERCEL_URL"];
+    expect([...shown, ...byHost].sort()).toEqual(known.sort());
   });
 });

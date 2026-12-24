@@ -57,7 +57,7 @@ export function Databases() {
                 <ConfirmDialog
                   tone="critical"
                   title={`Remove ${database.name}?`}
-                  description="Your bots can't reach it any more. Nothing in Odoo changes."
+                  description="Your bots can't reach it any more, and changes still waiting for your OK are dropped. Nothing in Odoo changes."
                   confirmLabel="Remove"
                   onConfirm={() => remove.mutateAsync({ id: database.id })}
                   trigger={<Button variant="ghost">Remove</Button>}

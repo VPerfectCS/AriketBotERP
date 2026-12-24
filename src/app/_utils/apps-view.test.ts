@@ -96,7 +96,7 @@ describe("chooseAppsView", () => {
     ).toMatchObject({
       kind: "error",
       message:
-        "We couldn't reach Botstack. Check your connection and try again.",
+        "We couldn't reach AriketBotERP. Check your connection and try again.",
     });
   });
 

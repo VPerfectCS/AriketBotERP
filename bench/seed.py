@@ -149,6 +149,8 @@ for p in goods | parts:
     q = 5 if p in low else 100000
     env['stock.quant'].with_context(inventory_mode=True).create({'product_id': p.id, 'location_id': wh.lot_stock_id.id, 'inventory_quantity': q}).action_apply_inventory()
 env['stock.warehouse.orderpoint'].create([{'product_id': p.id, 'warehouse_id': wh.id, 'location_id': wh.lot_stock_id.id, 'product_min_qty': 50, 'product_max_qty': 200, 'trigger': 'manual'} for p in low])
+# Purchases refill both, so one minimum is set out of reach: exactly one product is low.
+env['stock.warehouse.orderpoint'].search([('product_id', '=', low[0].id)]).write({'product_max_qty': 5000000, 'product_min_qty': 5000000})
 done('partners and products')
 
 # ---- CRM ----

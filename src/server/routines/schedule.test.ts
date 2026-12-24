@@ -34,6 +34,28 @@ describe("checkRoutineSchedule", () => {
     ).toThrow(InvalidCronError);
   });
 
+  it.each(["Asia/Kolkata", "Asia/Calcutta", "Europe/Kyiv", "UTC"])(
+    "accepts the time zone %s",
+    (timezone) => {
+      expect(
+        nextOccurrence({
+          cron: "0 8 * * *",
+          timezone,
+          after: new Date("2026-12-24T00:00:00Z"),
+        }),
+      ).toBeInstanceOf(Date);
+      expect(() =>
+        checkRoutineSchedule({ cron: "0 8 * * *", timezone }),
+      ).not.toThrow();
+    },
+  );
+
+  it("rejects a bare offset", () => {
+    expect(() =>
+      checkRoutineSchedule({ cron: "0 8 * * *", timezone: "+05:30" }),
+    ).toThrow(InvalidTimeZoneError);
+  });
+
   it("rejects an unknown time zone", () => {
     expect(() =>
       checkRoutineSchedule({ cron: "0 8 * * *", timezone: "Mars/Base" }),

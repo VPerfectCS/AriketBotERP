@@ -33,12 +33,13 @@ const rpcAnswer = z.object({
   error: z.object({ data: odooFault }).optional(),
 });
 
-/** Odoo 17 and 18: JSON-RPC. `create` needs its values by position there. */
+/** Odoo 17 and 18: JSON-RPC. Values go by position there: some models call them `vals`, others `values`. */
 const callJsonRpc = async (login: OdooLogin, call: OdooCall) => {
   const host = new URL(login.origin).host;
-  const { vals_list, ...named } = call.args ?? {};
+  const { vals, vals_list, ...named } = call.args ?? {};
   const positional: Json[] = [
     ...(call.ids === undefined ? [] : [call.ids]),
+    ...(vals === undefined ? [] : [vals]),
     ...(vals_list === undefined ? [] : [vals_list]),
   ];
   const { body } = await odooPost({
@@ -69,8 +70,21 @@ const callJsonRpc = async (login: OdooLogin, call: OdooCall) => {
   return answer.result ?? null;
 };
 
+// Odoo compares the names before it runs anything, so nothing was saved when it answers this.
+const wantedName = /^missing a required argument: '(\w+)'$/;
+
+/** The same call with its values under the name a custom module gave them; null when that isn't what went wrong. */
+const underWantedName = (call: OdooCall, message: string): OdooCall | null => {
+  const wanted = wantedName.exec(message)?.[1];
+  const { vals, vals_list, ...others } = call.args ?? {};
+  const values = vals ?? vals_list;
+  return wanted === undefined || values === undefined || wanted in others
+    ? null
+    : { ...call, args: { ...others, [wanted]: values } };
+};
+
 /** Odoo 19 and later: the JSON-2 API, which replaces JSON-RPC and XML-RPC. */
-const callJson2 = async (login: OdooLogin, call: OdooCall) => {
+const callJson2 = async (login: OdooLogin, call: OdooCall): Promise<Json> => {
   const host = new URL(login.origin).host;
   const { status, body } = await odooPost({
     origin: login.origin,
@@ -88,6 +102,11 @@ const callJson2 = async (login: OdooLogin, call: OdooCall) => {
   if (status < 400) return body;
   if (status === 401) throw new OdooSignInError(host);
   const fault = odooFault.safeParse(body);
+  const again =
+    status === 422 && fault.success
+      ? underWantedName(call, fault.data.message)
+      : null;
+  if (again !== null) return callJson2(login, again);
   throw odooFailure(
     fault.success ? fault.data : { name: `HTTP ${status}`, message: "" },
     { host, model: call.model },

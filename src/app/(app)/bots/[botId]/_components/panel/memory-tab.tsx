@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { ForgetMemory } from "~/app/(app)/bots/[botId]/_components/panel/forget-memory";
 import { MemoryFileView } from "~/app/(app)/bots/[botId]/_components/panel/memory-file-view";
 import { Alert } from "~/design-system/components/alert";
 import { Button } from "~/design-system/components/button";
@@ -16,7 +17,7 @@ const groups = [
   { key: "aboutYou", title: "About you" },
 ] as const;
 
-/** The bot's memory files, read-only: the bot's own and what it knows about you, with the chosen one rendered below. */
+/** The bot's memory files: its own and what it knows about you, with the chosen one below, to read or forget. */
 export function MemoryTab({ botId }: { botId: string }) {
   const trpc = useTRPC();
   const files = useQuery(trpc.memory.list.queryOptions({ botId }));
@@ -78,8 +79,13 @@ export function MemoryTab({ botId }: { botId: string }) {
         );
       })}
       {selectedPath === null ? null : (
-        <div className="border-t border-line pt-6">
+        <div className="flex flex-col gap-4 border-t border-line pt-6">
           <MemoryFileView botId={botId} path={selectedPath} />
+          <ForgetMemory
+            botId={botId}
+            path={selectedPath}
+            onForgotten={() => setSelectedPath(null)}
+          />
         </div>
       )}
     </div>

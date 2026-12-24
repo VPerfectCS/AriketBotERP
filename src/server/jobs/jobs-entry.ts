@@ -1,4 +1,6 @@
 import "server-only";
+import { runAlerts } from "~/server/alerts/run-alerts";
+import { tickAlerts } from "~/server/alerts/tick-alerts";
 import { db } from "~/server/db";
 import type { JobHandler } from "~/server/jobs/run-job";
 import { startWorker } from "~/server/jobs/worker";
@@ -14,6 +16,7 @@ declare global {
 const handle: JobHandler = async (payload, context) => {
   const deps = { db, now: new Date(), ...context };
   if (payload.kind === "routine") await runRoutine(payload.message, deps);
+  else if (payload.kind === "alerts") await runAlerts(payload.message, deps);
   else await runTrigger(payload.message, deps);
 };
 
@@ -23,6 +26,7 @@ export const startBackgroundWork = () => {
     db,
     handle,
     tick: tickDueRoutines,
+    tickAlerts: () => tickAlerts(db, new Date()),
     now: () => new Date(),
   });
 };

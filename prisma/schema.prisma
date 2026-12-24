@@ -304,8 +304,12 @@ model OdooChange {
   owner        User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   botId        String
   bot          Bot            @relation(fields: [botId], references: [id], onDelete: Cascade)
-  connectionId String
-  connection   OdooConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  // Null once the database was removed here; the history stays, with the names below.
+  connectionId String?
+  connection   OdooConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  databaseName String
+  origin       String
+  database     String
   // Shaped by preparedChange.
   change       Json
   status       ChangeStatus   @default(proposed)
@@ -319,6 +323,33 @@ model OdooChange {
 
   @@index([ownerId, createdAt])
   @@index([status, decidedAt])
+}
+
+// A person's daily, read-only check of their Odoo databases. No row: they get none.
+model AlertPlan {
+  ownerId      String      @id
+  owner        User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  // Ids from alert-kinds.schema.ts.
+  kinds        String[]
+  hour         Int
+  // IANA time zone.
+  timezone     String
+  // Besides the main bot's chat.
+  channels     ChannelId[] @default([])
+  nextRunAt    DateTime
+  // Shaped by savedFindings; a check that finds the same again stays quiet.
+  lastFindings Json?
+  lastRunAt    DateTime?
+
+  @@index([nextRunAt])
+}
+
+// What an administrator wrote about the company, for every bot on this server.
+model KnowledgeNote {
+  id        String   @id @default(cuid())
+  title     String   @unique
+  text      String
+  updatedAt DateTime @updatedAt
 }
 
 // The one row "app": what an admin saved on the settings page. Environment variables win over it.
@@ -352,6 +383,7 @@ model User {
   role             UserRole          @default(user)
   odooConnections  OdooConnection[]
   odooChanges      OdooChange[]
+  alertPlan        AlertPlan?
 
   @@unique([email])
   @@map("user")

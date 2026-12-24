@@ -1,6 +1,11 @@
 import "server-only";
 import type { PrismaClient } from "~/generated/prisma/client";
 import { auth } from "~/server/better-auth";
+import { deleteTriggers } from "~/server/bots/_utils/delete-triggers";
+import {
+  deleteBotMemory,
+  deleteOwnerMemory,
+} from "~/server/memory/delete-memory";
 import { ConflictError, NotFoundError } from "~/server/errors";
 
 export const listPeople = (db: PrismaClient) =>
@@ -41,13 +46,31 @@ export const addPerson = async (
   return { id: user.id };
 };
 
-/** Deletes an account with its bots, chats and Odoo keys. An administrator can't delete their own. */
+/** Deletes an account with its bots, their triggers and memory, chats and Odoo keys. An administrator can't delete their own. */
 export const removePerson = async (
   db: PrismaClient,
   input: { id: string; callerId: string },
 ) => {
   if (input.id === input.callerId)
     throw new ConflictError("You can't remove your own account.");
-  const { count } = await db.user.deleteMany({ where: { id: input.id } });
-  if (count === 0) throw new NotFoundError("person");
+  const person = await db.user.findUnique({
+    where: { id: input.id },
+    select: {
+      bots: {
+        select: {
+          id: true,
+          triggerSubscriptions: {
+            select: { name: true, composioTriggerId: true },
+          },
+        },
+      },
+    },
+  });
+  if (person === null) throw new NotFoundError("person");
+  await deleteTriggers(person.bots.flatMap((bot) => bot.triggerSubscriptions));
+  await db.$transaction([
+    db.user.deleteMany({ where: { id: input.id } }),
+    ...person.bots.flatMap((bot) => deleteBotMemory(db, bot.id)),
+    ...deleteOwnerMemory(db, input.id),
+  ]);
 };
