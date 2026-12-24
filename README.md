@@ -57,13 +57,14 @@ domain on to `127.0.0.1:3000`, and set `BETTER_AUTH_URL` to that `https://` addr
 **Odoo without https** is refused, because the API key would travel unprotected. For an Odoo on the same computer or private
 network, set `ARIKET_ALLOW_HTTP_ODOO=true`. From inside Docker, this computer is `http://host.docker.internal:8069`.
 
-| To                 | Run                                                                                |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| See if it is well  | `docker compose ps` and `docker compose logs app`                                  |
-| Apply a new `.env` | `docker compose up -d`                                                             |
-| Update             | make a backup, `git pull`, then `docker compose up -d --build`                     |
-| Back up            | `docker compose exec -T db pg_dump -U ariket -Fc ariketboterp > ariketboterp.dump` |
-| Stop               | `docker compose down` (add `-v` only to delete all its data)                       |
+| To                 | Run                                                                                                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| See if it is well  | `docker compose ps` and `docker compose logs app`                                                                                                                     |
+| Apply a new `.env` | `docker compose up -d`                                                                                                                                                |
+| Update             | make a backup, `git pull`, then `docker compose up -d --build`                                                                                                        |
+| Back up            | `docker compose exec -T db pg_dump -U ariket -Fc ariketboterp > ariketboterp.dump`                                                                                    |
+| Restore            | `docker compose stop app`, then `docker compose exec -T db pg_restore -U ariket -d ariketboterp --clean --if-exists < ariketboterp.dump`, then `docker compose up -d` |
+| Stop               | `docker compose down` (add `-v` only to delete all its data)                                                                                                          |
 
 Keep a copy of `.env` with your backups: without it the saved API keys can't be read. All other settings are in
 [.env.example](.env.example).

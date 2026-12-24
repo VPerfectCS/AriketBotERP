@@ -37,11 +37,19 @@ def trpc(who, name, body=None, change=False):
 
 
 def ask(who, bot, text):
-    status, stream = call(who, "/api/chat", {"id": bot["threadId"], "botId": bot["id"], "message": {
+    status, stream = call(who, "/api/chat", {"id": thread_of(who, bot), "botId": bot["id"], "message": {
         "id": f"check-{time.time_ns()}", "role": "user", "parts": [{"type": "text", "text": text}]}})
     assert status == 200, stream[:300]
     return "".join(json.loads(line[6:]).get("delta", "") for line in stream.splitlines()
                    if line.startswith("data: {") and '"text-delta"' in line)
+
+
+def thread_of(who, bot):
+    """The chat's id, from the page a person opens."""
+    _, page = call(who, f"/bots/{bot['id']}")
+    found = re.search(r'threadId\\*":\\*"([A-Za-z0-9_-]+)', page)
+    assert found, "no chat on the bot's page"
+    return found.group(1)
 
 
 def ok(what):
@@ -74,18 +82,17 @@ else:
     assert trpc(me, "settings.ai.get")["main"]["hasKey"]
     assert trpc(me, "odoo.connections.list")[0]["name"] == "Bench"
     ok("account, AI key and Odoo are still there")
-bots = trpc(me, "bots.list")
-bot = (bots if isinstance(bots, list) else bots["bots"])[0]
+bot = trpc(me, "bots.list")[0]
 wanted = SEED["truth"]["salesmgr"]["quotations"]["count"]
 start = time.time()
 answer = ask(me, bot, "How many quotations are still open (draft or sent)?")
 assert re.search(rf"\b{wanted}\b", answer), answer
 ok(f"right answer from Odoo in {time.time() - start:.0f} s")
 if STEP == "first":
-    trpc(me, "settings.alerts.save", {"enabled": True, "hour": 8, "timezone": "Asia/Kolkata", "kinds": ["overdue_invoices", "stalled_leads"], "channels": []}, True)
+    trpc(me, "settings.alerts.save", {"hour": 8, "timezone": "Asia/Kolkata", "kinds": ["overdue_invoices", "stalled_leads"], "channels": []}, True)
     trpc(me, "settings.alerts.checkNow", None, True)
     for _ in range(40):
-        if trpc(me, "settings.alerts.get").get("lastRunAt"):
+        if trpc(me, "settings.alerts.get")["lastRunAt"]:
             break
         time.sleep(1)
     else:
