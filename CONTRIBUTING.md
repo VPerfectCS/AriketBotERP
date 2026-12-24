@@ -43,7 +43,7 @@ An adapter gets the question and a fixed list of choices, and returns one choice
 
 - **Contributors:** anyone with an accepted change.
 - **Reviewers:** contributors invited after several good changes; they review an area they know.
-- **Maintainers:** VPerfectCS at the start. They merge, release and handle security reports. Active reviewers can be invited.
+- **Maintainers:** VPerfectCS ([infovpcs](https://github.com/infovpcs)) and Vishal Koriya ([vishal-vperfectcs](https://github.com/vishal-vperfectcs)). They merge, release and handle security reports. Active reviewers can be invited.
 - Changes to rights, confirmation, stored keys or learning need two maintainers.
 
 ## Security problems
