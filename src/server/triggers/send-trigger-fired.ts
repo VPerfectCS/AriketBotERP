@@ -1,13 +1,14 @@
 import "server-only";
-import { send } from "@vercel/queue";
+import { db } from "~/server/db";
+import { enqueueJob } from "~/server/jobs/enqueue-job";
 import type { TriggerFiredMessage } from "~/server/triggers/trigger-fired.schema";
 
-const triggerEventsTopic = "trigger-events";
-
+/** Queues a trigger event, once per webhook delivery. */
 export const sendTriggerFired = async (
   message: TriggerFiredMessage,
 ): Promise<void> => {
-  await send(triggerEventsTopic, message, {
-    idempotencyKey: message.webhookId,
+  await enqueueJob(db, {
+    key: `trigger:${message.webhookId}`,
+    payload: { kind: "trigger", message },
   });
 };

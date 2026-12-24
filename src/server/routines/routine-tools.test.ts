@@ -53,7 +53,7 @@ describe("routine tools", () => {
     expect(result).toMatchObject({
       ok: true,
       routine: { name: "Morning", schedule: "Every day at 8:00", output: null },
-      note: "Runs start up to 15 minutes after the set time.",
+      note: "Runs start within a minute of the set time.",
     });
     const row = await db.routine.findFirstOrThrow();
     expect(row.nextRunAt).toEqual(new Date("2027-01-01T08:00:00.000Z"));
@@ -176,7 +176,7 @@ describe("routine tools", () => {
         source: "routine",
         sourceId: id,
         status: "running",
-        startedAt: now,
+        heartbeatAt: now,
       },
     });
     expect(await call("delete_routine", { id })).toEqual({

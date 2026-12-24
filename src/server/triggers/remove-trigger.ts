@@ -35,7 +35,7 @@ export const removeTrigger = async (
   if (!subscription) throw new NotFoundError("trigger");
   const runs = await db.run.findMany({
     where: { source: "trigger", sourceId: subscription.id, status: "running" },
-    select: { status: true, startedAt: true },
+    select: { status: true, heartbeatAt: true },
   });
   if (runs.some((run) => effectiveRunStatus(run, input.now) === "running"))
     throw new TriggerRunningError();

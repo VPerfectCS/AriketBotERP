@@ -73,6 +73,7 @@ describe("runs.list", () => {
           sourceId: "r1",
           status: "succeeded",
           startedAt: new Date("2027-01-01T08:00:00Z"),
+          heartbeatAt: new Date("2027-01-01T08:00:00Z"),
           finishedAt: new Date("2027-01-01T08:01:00Z"),
         },
         {
@@ -83,6 +84,7 @@ describe("runs.list", () => {
           status: "failed",
           error: "Boom.",
           startedAt: new Date("2027-01-02T08:00:00Z"),
+          heartbeatAt: new Date("2027-01-02T08:00:00Z"),
           finishedAt: new Date("2027-01-02T08:01:00Z"),
         },
         {
@@ -91,6 +93,7 @@ describe("runs.list", () => {
           source: "chat",
           status: "succeeded",
           startedAt: new Date("2027-01-03T08:00:00Z"),
+          heartbeatAt: new Date("2027-01-03T08:00:00Z"),
         },
       ],
     });
@@ -103,6 +106,7 @@ describe("runs.list", () => {
         sourceName: "Morning",
         status: "failed",
         startedAt: new Date("2027-01-02T08:00:00Z"),
+        heartbeatAt: new Date("2027-01-02T08:00:00Z"),
         finishedAt: new Date("2027-01-02T08:01:00Z"),
         error: "Boom.",
       },
@@ -111,6 +115,7 @@ describe("runs.list", () => {
         sourceName: "Morning",
         status: "succeeded",
         startedAt: new Date("2027-01-01T08:00:00Z"),
+        heartbeatAt: new Date("2027-01-01T08:00:00Z"),
         finishedAt: new Date("2027-01-01T08:01:00Z"),
         error: null,
       },
@@ -144,6 +149,7 @@ describe("runs.list", () => {
           sourceId: "r1",
           status: "succeeded",
           startedAt: new Date("2027-01-01T08:00:00Z"),
+          heartbeatAt: new Date("2027-01-01T08:00:00Z"),
         },
         {
           id: "b",
@@ -152,6 +158,7 @@ describe("runs.list", () => {
           sourceId: "t1",
           status: "running",
           startedAt: new Date("2027-01-03T08:00:00Z"),
+          heartbeatAt: new Date("2027-01-03T08:00:00Z"),
         },
         {
           id: "c",
@@ -159,6 +166,7 @@ describe("runs.list", () => {
           source: "trigger",
           status: "succeeded",
           startedAt: new Date("2027-01-02T08:00:00Z"),
+          heartbeatAt: new Date("2027-01-02T08:00:00Z"),
         },
       ],
     });
@@ -188,6 +196,7 @@ describe("runs.list", () => {
         sourceId: "r1",
         status: "running",
         startedAt: new Date("2027-01-01T08:00:00Z"),
+        heartbeatAt: new Date("2027-01-01T08:00:00Z"),
       },
     });
     const rows = await createTestCaller({ db, userId: "owner-1" }).runs.list({
@@ -232,6 +241,7 @@ describe("runs.list", () => {
         source: "routine" as const,
         status: "succeeded" as const,
         startedAt: new Date(Date.UTC(2027, 0, 1, 0, index)),
+        heartbeatAt: new Date(Date.UTC(2027, 0, 1, 0, index)),
       })),
     });
     const rows = await createTestCaller({ db, userId: "owner-1" }).runs.list({

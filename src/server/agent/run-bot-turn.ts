@@ -2,6 +2,7 @@ import "server-only";
 import { withMemory } from "@bettermemory/core/ai-sdk";
 import {
   convertToModelMessages,
+  isStepCount,
   ToolLoopAgent,
   toUIMessageStream,
   type UIMessage,
@@ -9,18 +10,25 @@ import {
 import { finishTurn } from "~/server/agent/_utils/finish-turn";
 import { resolveThreadId } from "~/server/agent/_utils/resolve-thread-id";
 import { runFieldsOf } from "~/server/agent/_utils/run-fields-of";
+import { guardTools } from "~/server/agent/_utils/guard-tools";
+import { startRunHeartbeat } from "~/server/agent/_utils/start-run-heartbeat";
 import { closeUnsavedRun } from "~/server/agent/_utils/close-unsaved-run";
 import { recordTurnFailure } from "~/server/agent/_utils/record-turn-failure";
 import { updateSoulTool } from "~/server/agent/_utils/update-soul-tool";
 import { userMessageOf } from "~/server/agent/_utils/user-message-of";
 import { defaultAgentDeps, type AgentDeps } from "~/server/agent/agent-deps";
 import { buildTools } from "~/server/agent/build-tools";
-import { TurnStoppedError } from "~/server/agent/errors";
+import { TurnStoppedError, TurnTooLongError } from "~/server/agent/errors";
 import { modelInputOf } from "~/server/agent/model-input";
 import { persistMessages } from "~/server/agent/persist-messages";
 import type { RunSource } from "~/server/agent/run-source";
 import { systemPrompt } from "~/server/agent/system-prompt";
 import { log } from "~/server/clients/log";
+import {
+  turnDeadlineMilliseconds,
+  turnSetupLimitMilliseconds,
+} from "~/server/clients/turn-limits";
+import { withTimeLimit } from "~/server/_utils/with-time-limit";
 import { BotBusyError, NotFoundError } from "~/server/errors";
 import { memoryIds } from "~/server/identity";
 import { createMemoryFiles } from "~/server/memory/memory-files";
@@ -30,6 +38,19 @@ import { deliverOutputTool } from "~/server/routines/deliver-output-tool";
 import { routineTools } from "~/server/routines/routine-tools";
 import { triggerTools } from "~/server/triggers/trigger-tools";
 import { memoryPreset } from "~/modules/memory-presets";
+
+// Enough for a long question over several areas; the last one is kept for the answer.
+const maxSteps = 20;
+
+// Reading, or changing only this app's own notes: doing it again after a crash does no harm.
+const safeBotTools = [
+  "odoo_search",
+  "odoo_total",
+  "list_routines",
+  "list_triggers",
+  "find_triggers",
+  "update_soul",
+];
 
 /**
  * The only place an agent runs. Returns the AI SDK result plus `runId` (the reply's id), `finished`
@@ -41,6 +62,8 @@ export const runBotTurn = async (
     botId: string;
     messages: UIMessage[];
     source: RunSource;
+    /** The queued job this turn belongs to. */
+    jobId?: string;
     abortSignal?: AbortSignal;
     onClaimed?: () => Promise<void> | void;
     /** Runs while the lock is still held, just before it is released, whether the turn succeeded or not. */
@@ -57,7 +80,12 @@ export const runBotTurn = async (
     include: { owner: { select: { name: true } } },
   });
   if (bot === null) throw new NotFoundError("bot");
-  const runFields = runFieldsOf(bot.id, input.source);
+  const runFields = {
+    ...runFieldsOf(bot.id, input.source),
+    jobId: input.jobId ?? null,
+  };
+  // Whatever hangs, the turn ends.
+  const deadline = AbortSignal.timeout(turnDeadlineMilliseconds);
   const channel =
     input.source.kind === "chat" && input.source.channel !== "web"
       ? input.source.channel
@@ -72,7 +100,9 @@ export const runBotTurn = async (
       throw error;
     });
   const started: { runId?: string; threadId?: string } = {};
+  const heartbeat: { stop: () => void } = { stop: () => undefined };
   const release = async () => {
+    heartbeat.stop();
     await Promise.resolve()
       .then(input.onReleasing)
       .catch((error: unknown) =>
@@ -92,6 +122,7 @@ export const runBotTurn = async (
       data: { ...runFields, status: "running" },
     });
     started.runId = run.id;
+    heartbeat.stop = startRunHeartbeat(db, run.id);
     input.onRunStarted?.(run.id);
     const threadId = await resolveThreadId(db, bot, input.source);
     started.threadId = threadId;
@@ -131,7 +162,20 @@ export const runBotTurn = async (
     });
     const deliveryFailures: string[] = [];
     const tools = buildTools({
-      composio: await agentDeps.composioTools(bot.ownerId),
+      guard: (all) =>
+        guardTools(all, {
+          db,
+          runId: run.id,
+          safeToRepeat: new Set([
+            ...safeBotTools,
+            ...Object.keys(memory.tools),
+          ]),
+        }),
+      composio: await withTimeLimit(
+        agentDeps.composioTools(bot.ownerId),
+        turnSetupLimitMilliseconds,
+        () => new TurnTooLongError(),
+      ),
       // The app's update_soul replaces OpenClaw's: it writes SOUL.md for either preset and sets the name and look too.
       memory: Object.fromEntries(
         Object.entries(memory.tools).filter(([name]) => name !== "update_soul"),
@@ -177,23 +221,29 @@ export const runBotTurn = async (
       model: agentDeps.model,
       instructions: memory.instructions,
       tools,
+      stopWhen: isStepCount(maxSteps),
       prepareStep: async (step) => {
         if (step.stepNumber > 0)
           await agentDeps.enforceRateLimit("model-step", bot.ownerId);
-        return memory.prepareStep(step);
+        const prepared = await memory.prepareStep(step);
+        // The last step may only answer, so a long search ends in words and not in silence.
+        return step.stepNumber >= maxSteps - 1
+          ? { ...prepared, toolChoice: "none" }
+          : prepared;
       },
       onStart: memory.onStart,
       onEnd: async (event) => {
         // Saving the transcript to memory is best effort; the reply already went out.
-        await Promise.resolve()
-          .then(() => memory.onEnd(event))
-          .catch((error: unknown) =>
-            log.warn("Memory could not save the turn", {
-              runId: run.id,
-              errorName:
-                error instanceof Error ? error.name : "NonErrorFailure",
-            }),
-          );
+        await withTimeLimit(
+          Promise.resolve().then(() => memory.onEnd(event)),
+          turnSetupLimitMilliseconds,
+          () => new TurnTooLongError(),
+        ).catch((error: unknown) =>
+          log.warn("Memory could not save the turn", {
+            runId: run.id,
+            errorName: error instanceof Error ? error.name : "NonErrorFailure",
+          }),
+        );
       },
       // Replaces the default, which logs the raw provider error; userMessageOf logs it redacted. The SDK
       // types `error` as unknown, so it becomes human copy here, once, and nothing else holds it.
@@ -203,7 +253,10 @@ export const runBotTurn = async (
     });
     const result = await agent.stream({
       messages: await convertToModelMessages(modelInputOf(input.messages)),
-      abortSignal: input.abortSignal,
+      abortSignal:
+        input.abortSignal === undefined
+          ? deadline
+          : AbortSignal.any([input.abortSignal, deadline]),
     });
 
     const settle: { failureMessage: (message: string | null) => void } = {
@@ -219,7 +272,8 @@ export const runBotTurn = async (
       generateMessageId: () => run.id,
       onEnd: async ({ responseMessage, isAborted }) => {
         turnFailure.message = isAborted
-          ? new TurnStoppedError().userMessage
+          ? (deadline.aborted ? new TurnTooLongError() : new TurnStoppedError())
+              .userMessage
           : streamFailure.message;
         await finishTurn(db, {
           runId: run.id,

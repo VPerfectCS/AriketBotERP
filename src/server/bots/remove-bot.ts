@@ -32,7 +32,7 @@ export const removeBot = async (
   if (bot === null) throw new NotFoundError("bot");
   const running = await db.run.findMany({
     where: { botId: bot.id, status: "running" },
-    select: { status: true, startedAt: true },
+    select: { status: true, heartbeatAt: true },
   });
   if (running.some((run) => effectiveRunStatus(run, input.now) === "running"))
     throw new BotBusyError(bot.name);

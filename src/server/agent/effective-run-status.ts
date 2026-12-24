@@ -1,16 +1,13 @@
 import "server-only";
 import type { RunStatus } from "~/generated/prisma/enums";
-import { staleRunMilliseconds } from "~/server/clients/turn-limits";
+import { runHeartbeatStaleMilliseconds } from "~/server/clients/turn-limits";
 
-/**
- * A Run's status for readers. A `running` Run older than the route's maxDuration plus a minute outlived
- * any function that could finish it (it hit maxDuration or crashed before recording the end), so it failed.
- */
+/** A Run's status for readers: a `running` Run whose heartbeat stopped was cut off, so it failed, even before the watchdog says so. */
 export const effectiveRunStatus = (
-  run: { status: RunStatus; startedAt: Date },
+  run: { status: RunStatus; heartbeatAt: Date },
   now: Date,
 ): RunStatus =>
   run.status === "running" &&
-  now.getTime() - run.startedAt.getTime() > staleRunMilliseconds
+  now.getTime() - run.heartbeatAt.getTime() > runHeartbeatStaleMilliseconds
     ? "failed"
     : run.status;

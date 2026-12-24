@@ -36,7 +36,3 @@ export function srcRelativePath(filename: string): string | undefined {
   const index = normalized.lastIndexOf("/src/");
   return index === -1 ? undefined : normalized.slice(index + "/src/".length);
 }
-
-export function isInCliSource(filename: string): boolean {
-  return normalizePath(filename).includes("/cli/src/");
-}

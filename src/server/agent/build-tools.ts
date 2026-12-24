@@ -23,10 +23,15 @@ export type BotTools = Partial<
 >;
 
 /** The turn's tools in order: Composio, memory, then bot tools. Two tools may not share a name. */
-export const buildTools = (sources: {
+export const buildTools = ({
+  guard = (tools) => tools,
+  ...sources
+}: {
   composio: ToolSet;
   memory: ToolSet;
   bot: BotTools;
+  /** Wraps every tool inside the readable-error wrapper, so it still sees real failures. */
+  guard?: (tools: ToolSet) => ToolSet;
 }): ToolSet => {
   const sourceOf = new Map<string, string>();
   for (const [source, tools] of Object.entries(sources)) {
@@ -37,9 +42,7 @@ export const buildTools = (sources: {
       sourceOf.set(name, source);
     }
   }
-  return catchToolErrors({
-    ...sources.composio,
-    ...sources.memory,
-    ...sources.bot,
-  });
+  return catchToolErrors(
+    guard({ ...sources.composio, ...sources.memory, ...sources.bot }),
+  );
 };

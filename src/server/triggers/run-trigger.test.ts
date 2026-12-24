@@ -1,7 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { rateLimitPolicies } from "~/server/clients/rate-limit";
 import { createAgentTest } from "~/server/testing/agent-test";
-import { createFakeRedis } from "~/server/testing/fake-redis";
 import { TriggerRetryError } from "~/server/triggers/errors";
 import { runTrigger } from "~/server/triggers/run-trigger";
 
@@ -19,7 +18,6 @@ const message = {
     payloadText: '{\n  "ref": "main"\n}',
   },
 };
-const key = `botstack:trigger-run:${message.webhookId}`;
 
 beforeEach(async () => {
   await agentTest.seed();
@@ -45,7 +43,6 @@ describe("runTrigger", () => {
     const { deps } = setup([{ text: "Main moved" }]);
     const result = await runTrigger(message, {
       db,
-      store: createFakeRedis().store,
       agentDeps: deps,
       now,
     });
@@ -76,51 +73,33 @@ describe("runTrigger", () => {
     ]);
   });
 
-  it("treats a redelivered webhook as a duplicate", async () => {
-    const { deps } = setup([{ text: "Once" }, { text: "Twice" }]);
-    const store = createFakeRedis().store;
-    await runTrigger(message, { db, store, agentDeps: deps, now });
-    const again = await runTrigger(message, {
-      db,
-      store,
-      agentDeps: deps,
-      now,
-    });
-    expect(again).toBe("duplicate");
-    expect(await runs()).toHaveLength(1);
-  });
-
   it("skips a deleted or disabled subscription", async () => {
     const { deps } = setup([{ text: "No" }]);
-    const store = createFakeRedis().store;
     await db.triggerSubscription.update({
       where: { id: "subscription-1" },
       data: { enabled: false },
     });
-    expect(await runTrigger(message, { db, store, agentDeps: deps, now })).toBe(
+    expect(await runTrigger(message, { db, agentDeps: deps, now })).toBe(
       "skipped",
     );
     await db.triggerSubscription.delete({ where: { id: "subscription-1" } });
-    expect(await runTrigger(message, { db, store, agentDeps: deps, now })).toBe(
+    expect(await runTrigger(message, { db, agentDeps: deps, now })).toBe(
       "skipped",
     );
     expect(await runs()).toHaveLength(0);
   });
 
-  it("retries a busy bot within 10 minutes and releases the key", async () => {
+  it("retries a busy bot within 10 minutes", async () => {
     const { deps, limiter } = setup([{ text: "No" }]);
     const bot = await db.bot.findUniqueOrThrow({ where: { id: botId } });
     const lock = await limiter.acquireBotLock(bot);
-    const store = createFakeRedis().store;
     await expect(
       runTrigger(message, {
         db,
-        store,
         agentDeps: deps,
         now: new Date("2027-01-01T08:10:00.000Z"),
       }),
     ).rejects.toBeInstanceOf(TriggerRetryError);
-    expect(await store.get(key)).toBeNull();
     expect(await runs()).toHaveLength(0);
     await lock.release();
   });
@@ -132,7 +111,6 @@ describe("runTrigger", () => {
     const lock = await limiter.acquireBotLock({ ...bot, name: "Chef" });
     const result = await runTrigger(message, {
       db,
-      store: createFakeRedis().store,
       agentDeps: deps,
       now: new Date("2027-01-01T08:11:00.000Z"),
     });
@@ -147,24 +125,21 @@ describe("runTrigger", () => {
     await lock.release();
   });
 
-  it("releases the key when the skipped Run cannot be written", async () => {
+  it("throws when the skipped Run cannot be written, so the queue tries again", async () => {
     const { deps, limiter } = setup([{ text: "No" }]);
     const bot = await db.bot.findUniqueOrThrow({ where: { id: botId } });
     const lock = await limiter.acquireBotLock(bot);
-    const store = createFakeRedis().store;
     const create = vi
       .spyOn(db.run, "create")
       .mockRejectedValueOnce(new Error("db down"));
     await expect(
       runTrigger(message, {
         db,
-        store,
         agentDeps: deps,
         now: new Date("2027-01-01T08:11:00.000Z"),
       }),
     ).rejects.toThrow("db down");
     create.mockRestore();
-    expect(await store.get(key)).toBeNull();
     await lock.release();
   });
 
@@ -177,10 +152,8 @@ describe("runTrigger", () => {
         previous.then(() => limiter.enforceRateLimit("model-step", ownerId)),
       Promise.resolve(),
     );
-    const store = createFakeRedis().store;
     const result = await runTrigger(message, {
       db,
-      store,
       agentDeps: deps,
       now,
     });
@@ -193,7 +166,6 @@ describe("runTrigger", () => {
       status: "failed",
       error: expect.stringMatching(/^You've hit the limit for now\./),
     });
-    expect(await store.get(key)).not.toBeNull();
   });
 
   it("returns ran with the failed Run when the model fails", async () => {
@@ -202,7 +174,6 @@ describe("runTrigger", () => {
     ]);
     const result = await runTrigger(message, {
       db,
-      store: createFakeRedis().store,
       agentDeps: deps,
       now,
     });

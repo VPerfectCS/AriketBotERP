@@ -230,4 +230,28 @@ describe("runBotTurn failures", () => {
     ).rejects.toThrow(NotFoundError);
     expect(await runs()).toEqual([]);
   });
+
+  it("ends a turn that keeps calling the same tool, and makes the last step an answer", async () => {
+    const work = vi.fn().mockResolvedValue("nothing");
+    const { deps, model } = setup(
+      Array.from({ length: 30 }, () => ({
+        toolCall: { toolName: "look", input: "{}" },
+      })),
+      {
+        composioTools: async () => ({
+          look: tool({ inputSchema: z.object({}), execute: work }),
+        }),
+      },
+    );
+    const turn = await runBotTurn(
+      { botId, messages: [userMessage("u1", "Look")], source: chat },
+      deps,
+    );
+    await turn.finished;
+    expect(work).toHaveBeenCalledTimes(2);
+    expect(model.doStreamCalls).toHaveLength(20);
+    expect(model.doStreamCalls.at(-1)?.toolChoice).toEqual({ type: "none" });
+    expect((await runs())[0]?.finishedAt).not.toBeNull();
+    expect(await db.runStep.count()).toBe(2);
+  });
 });

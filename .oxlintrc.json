@@ -72,6 +72,10 @@
   },
   "overrides": [
     {
+      "files": ["src/instrumentation.ts"],
+      "rules": { "botstack/no-process-env": "off" }
+    },
+    {
       "files": ["bench/**"],
       "rules": {
         "botstack/no-process-env": "off",

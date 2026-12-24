@@ -11,7 +11,7 @@ import type { PreparedChange } from "~/server/odoo/change.schema";
 import { OdooRequestError } from "~/server/odoo/errors";
 
 /** More than this needs a person in Odoo itself: one wrong sentence must not touch a whole database. */
-export const maxRecordsPerChange = 10;
+const maxRecordsPerChange = 10;
 const maxLines = 30;
 
 type Values = Record<string, Json>;

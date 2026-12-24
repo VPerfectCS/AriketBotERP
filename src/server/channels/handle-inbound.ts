@@ -16,7 +16,7 @@ import type { RedisStore } from "~/server/clients/redis";
 
 /**
  * `agentDeps` undefined means the real agent deps; `appUrl` is where a person signs in.
- * `turnDeadlineMilliseconds` defaults to `channelTurnDeadlineMilliseconds`; tests shorten it.
+ * `turnDeadlineMilliseconds` defaults to `turnDeadlineMilliseconds`; tests shorten it.
  */
 export type HandleInboundDeps = {
   db: PrismaClient;

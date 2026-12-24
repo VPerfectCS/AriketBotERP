@@ -1,6 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAgentTest } from "~/server/testing/agent-test";
-import { createFakeRedis } from "~/server/testing/fake-redis";
 import {
   fakeChannelSends,
   keepFakeChannels,
@@ -59,7 +58,6 @@ describe("runRoutine output", () => {
     const { deps } = setup([deliverCall, { text: "Sent" }]);
     await runRoutine(message, {
       db,
-      store: createFakeRedis().store,
       agentDeps: deps,
       now,
     });
@@ -76,7 +74,6 @@ describe("runRoutine output", () => {
     const { deps } = setup([deliverCall, { text: "Sent what I could" }]);
     await runRoutine(message, {
       db,
-      store: createFakeRedis().store,
       agentDeps: deps,
       now,
     });
@@ -101,7 +98,6 @@ describe("runRoutine output", () => {
     const { deps } = setup([deliverCall, deliverCall, { text: "Tried twice" }]);
     await runRoutine(message, {
       db,
-      store: createFakeRedis().store,
       agentDeps: deps,
       now,
     });
@@ -120,7 +116,6 @@ describe("runRoutine output", () => {
     const { model, deps } = setup([{ text: "Done" }]);
     await runRoutine(message, {
       db,
-      store: createFakeRedis().store,
       agentDeps: deps,
       now,
     });
@@ -135,7 +130,6 @@ describe("runRoutine output", () => {
     const { model, deps } = setup([{ text: "Your day" }]);
     await runRoutine(message, {
       db,
-      store: createFakeRedis().store,
       agentDeps: deps,
       now,
     });

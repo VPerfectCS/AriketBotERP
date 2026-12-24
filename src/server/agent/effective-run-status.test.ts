@@ -1,41 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { effectiveRunStatus } from "~/server/agent/effective-run-status";
-import { turnMaxDurationSeconds } from "~/server/clients/turn-limits";
 
 const now = new Date("2026-12-13T12:00:00Z");
 const secondsAgo = (seconds: number) =>
   new Date(now.getTime() - seconds * 1000);
 
 describe("effectiveRunStatus", () => {
-  it("keeps a running run running for the route's whole maxDuration", () => {
+  it("keeps a run with a fresh heartbeat running", () => {
     expect(
       effectiveRunStatus(
-        { status: "running", startedAt: secondsAgo(turnMaxDurationSeconds) },
+        { status: "running", heartbeatAt: secondsAgo(119) },
         now,
       ),
     ).toBe("running");
   });
 
-  it("counts a running run older than maxDuration plus a minute as failed", () => {
-    expect(turnMaxDurationSeconds).toBe(300);
+  it("counts a running run whose heartbeat stopped as failed", () => {
     expect(
       effectiveRunStatus(
-        { status: "running", startedAt: secondsAgo(361) },
+        { status: "running", heartbeatAt: secondsAgo(121) },
         now,
       ),
     ).toBe("failed");
-    expect(
-      effectiveRunStatus(
-        { status: "running", startedAt: secondsAgo(359) },
-        now,
-      ),
-    ).toBe("running");
   });
 
   it("leaves finished runs as they are", () => {
     expect(
       effectiveRunStatus(
-        { status: "succeeded", startedAt: secondsAgo(3600) },
+        { status: "succeeded", heartbeatAt: secondsAgo(3600) },
         now,
       ),
     ).toBe("succeeded");

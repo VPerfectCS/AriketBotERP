@@ -25,7 +25,7 @@ const lostSentence =
 type ShownStatus = OdooChange["status"] | "expired";
 
 /** The status a person should see: a proposal gets old, and a save that never came back is unknown. */
-export const shownStatus = (
+const shownStatus = (
   row: Pick<OdooChange, "status" | "expiresAt" | "decidedAt">,
   now: Date,
 ): ShownStatus => {

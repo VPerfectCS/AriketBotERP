@@ -7,7 +7,7 @@ import {
 
 export type Json =
   string | number | boolean | null | Json[] | { [key: string]: Json };
-export const jsonValue: z.ZodType<Json> = z.json();
+const jsonValue: z.ZodType<Json> = z.json();
 
 const timeoutMilliseconds = 30_000;
 const readRetryDelays = [300, 1_000];

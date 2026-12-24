@@ -19,7 +19,7 @@ export const list = protectedProcedure
       }),
       ctx.db.run.findMany({
         where: { status: "running", bot: { ownerId } },
-        select: { botId: true, status: true, startedAt: true },
+        select: { botId: true, status: true, heartbeatAt: true },
       }),
       ctx.db.message.groupBy({
         by: ["threadId"],

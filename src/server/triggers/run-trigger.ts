@@ -2,23 +2,23 @@ import "server-only";
 import type { PrismaClient } from "~/generated/prisma/client";
 import type { AgentDeps } from "~/server/agent/agent-deps";
 import { runQueuedTurn } from "~/server/agent/run-queued-turn";
-import type { RedisStore } from "~/server/clients/redis";
 import { TriggerRetryError } from "~/server/triggers/errors";
 import type { TriggerFiredMessage } from "~/server/triggers/trigger-fired.schema";
 import { triggerUserMessage } from "~/server/triggers/_utils/trigger-user-message";
 
 /**
- * Runs one queued trigger event once (see `runQueuedTurn`); a busy bot is retried until 10 minutes after the event arrived.
+ * Runs one queued trigger event (see `runQueuedTurn`); a busy bot is retried until 10 minutes after the event arrived.
  */
 export const runTrigger = async (
   message: TriggerFiredMessage,
   deps: {
     db: PrismaClient;
-    store: RedisStore;
     agentDeps?: AgentDeps;
     now: Date;
+    jobId?: string;
+    abortSignal?: AbortSignal;
   },
-): Promise<"ran" | "skipped" | "duplicate"> => {
+): Promise<"ran" | "skipped"> => {
   const subscription = await deps.db.triggerSubscription.findUnique({
     where: { id: message.subscriptionId },
     include: { bot: { select: { name: true } } },
@@ -27,7 +27,6 @@ export const runTrigger = async (
 
   return runQueuedTurn(
     {
-      key: `botstack:trigger-run:${message.webhookId}`,
       botId: subscription.botId,
       botName: subscription.bot.name,
       source: { kind: "trigger", subscriptionId: subscription.id },

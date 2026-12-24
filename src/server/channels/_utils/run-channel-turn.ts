@@ -8,7 +8,7 @@ import { userMessageOf } from "~/server/agent/_utils/user-message-of";
 import { loadThreadMessages } from "~/server/channels/_utils/load-thread-messages";
 import { saveChannelMessage } from "~/server/channels/_utils/save-channel-message";
 import { saveFailureReply } from "~/server/channels/_utils/save-failure-reply";
-import { channelTurnDeadlineMilliseconds } from "~/server/clients/turn-limits";
+import { turnDeadlineMilliseconds } from "~/server/clients/turn-limits";
 
 const partsSchema = z.array(
   z.object({ type: z.string(), text: z.string().optional() }),
@@ -37,7 +37,7 @@ export const runChannelTurn = async (
       messages,
       source: { kind: "chat", threadId, channel: input.channel },
       abortSignal: AbortSignal.timeout(
-        deps.turnDeadlineMilliseconds ?? channelTurnDeadlineMilliseconds,
+        deps.turnDeadlineMilliseconds ?? turnDeadlineMilliseconds,
       ),
       onRunStarted: (runId) => {
         started.runId = runId;

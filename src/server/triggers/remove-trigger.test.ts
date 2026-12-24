@@ -124,14 +124,14 @@ describe("removeTrigger", () => {
     expect(await subscriptionCount()).toBe(1);
   });
 
-  it("ignores a running Run that outlived any function", async () => {
+  it("ignores a running Run that was cut off", async () => {
     await db.run.create({
       data: {
         botId: "bot-1",
         source: "trigger",
         sourceId: "sub-1",
         status: "running",
-        startedAt: new Date(now.getTime() - 60 * 60 * 1000),
+        heartbeatAt: new Date(now.getTime() - 60 * 60 * 1000),
       },
     });
     await removeTrigger(db, removeInput());

@@ -43,6 +43,8 @@ const serverSchema = {
   ARIKET_OPEN_SIGNUP: z.stringbool().default(false),
   // Allows http:// Odoo addresses, for a server on the same private network.
   ARIKET_ALLOW_HTTP_ODOO: z.stringbool().default(false),
+  // "off" leaves routines, alerts and crash recovery to another server on the same database.
+  ARIKET_WORKER: z.enum(["on", "off"]).default("on"),
   AI_PROVIDER: z.enum(aiProviderIds).optional(),
   AI_MODEL: z.string().min(1).optional(),
   AI_API_KEY: z.string().min(1).optional(),
@@ -105,6 +107,7 @@ export function createBotstackEnv(runtimeEnv, options = {}) {
       ARIKET_ADMIN_EMAIL: runtimeEnv.ARIKET_ADMIN_EMAIL,
       ARIKET_OPEN_SIGNUP: runtimeEnv.ARIKET_OPEN_SIGNUP,
       ARIKET_ALLOW_HTTP_ODOO: runtimeEnv.ARIKET_ALLOW_HTTP_ODOO,
+      ARIKET_WORKER: runtimeEnv.ARIKET_WORKER,
       AI_PROVIDER: runtimeEnv.AI_PROVIDER,
       AI_MODEL: runtimeEnv.AI_MODEL,
       AI_API_KEY: runtimeEnv.AI_API_KEY,
@@ -143,6 +146,7 @@ export const env = createBotstackEnv(
     ARIKET_ADMIN_EMAIL: process.env.ARIKET_ADMIN_EMAIL,
     ARIKET_OPEN_SIGNUP: process.env.ARIKET_OPEN_SIGNUP,
     ARIKET_ALLOW_HTTP_ODOO: process.env.ARIKET_ALLOW_HTTP_ODOO,
+    ARIKET_WORKER: process.env.ARIKET_WORKER,
     AI_PROVIDER: process.env.AI_PROVIDER,
     AI_MODEL: process.env.AI_MODEL,
     AI_API_KEY: process.env.AI_API_KEY,

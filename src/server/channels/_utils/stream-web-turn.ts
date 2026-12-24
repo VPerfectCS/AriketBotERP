@@ -11,7 +11,7 @@ import { activeStreamKey } from "~/server/channels/_utils/web-chat-keys";
 import type { WebChatDeps } from "~/server/channels/web-chat-deps";
 import { errorCode } from "~/server/clients/_utils/error-code";
 import { log } from "~/server/clients/log";
-import { staleRunMilliseconds } from "~/server/clients/turn-limits";
+import { activeStreamTtlMilliseconds } from "~/server/clients/turn-limits";
 
 type BotTurn = Awaited<ReturnType<typeof runBotTurn>>;
 
@@ -63,7 +63,9 @@ export const streamWebTurn = async (
     consumeSseStream: async ({ stream }) => {
       await streams
         .createNewResumableStream(streamId, () => stream)
-        .then(() => store.setWithExpiry(key, streamId, staleRunMilliseconds))
+        .then(() =>
+          store.setWithExpiry(key, streamId, activeStreamTtlMilliseconds),
+        )
         .catch(warn("Web chat could not make its stream resumable"));
     },
   });

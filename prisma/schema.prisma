@@ -206,8 +206,58 @@ model Run {
   error      String?
   startedAt  DateTime  @default(now())
   finishedAt DateTime?
+  // Renewed while the turn is alive; a running Run whose heartbeat stopped was cut off.
+  heartbeatAt DateTime @default(now())
+  // The queued job this Run belongs to; null for chat.
+  jobId      String?
+  steps      RunStep[]
 
   @@index([botId, startedAt])
+  @@index([status, heartbeatAt])
+  @@index([jobId])
+}
+
+// One tool call of a Run, saved before the tool starts, so a restart knows what may already have happened.
+model RunStep {
+  id           String    @id @default(cuid())
+  runId        String
+  run          Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  tool         String
+  // False when the tool may change something outside this app, so it must not be repeated blindly.
+  safeToRepeat Boolean
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  failed       Boolean   @default(false)
+
+  @@index([runId])
+}
+
+enum JobStatus {
+  queued
+  running
+  done
+  failed
+}
+
+// Background work (a due routine, a trigger event), kept here so a restart loses nothing.
+model Job {
+  id         String    @id @default(cuid())
+  // The same work queued twice is one job.
+  key        String    @unique
+  // Shaped by jobPayload.
+  payload    Json
+  status     JobStatus @default(queued)
+  attempts   Int       @default(0)
+  runAfter   DateTime  @default(now())
+  // The worker holding this job, and until when; an expired lease means it died.
+  leaseToken String?
+  leaseUntil DateTime?
+  // A human sentence.
+  error      String?
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([status, runAfter])
 }
 
 model CustomMcpServer {

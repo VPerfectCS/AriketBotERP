@@ -19,7 +19,7 @@ import {
   nextOccurrence,
 } from "~/server/routines/schedule";
 
-const startNote = "Runs start up to 15 minutes after the set time.";
+const startNote = "Runs start within a minute of the set time.";
 const zoneAdvice =
   "If memory does not have the person's time zone, ask for it before calling.";
 

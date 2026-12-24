@@ -22,7 +22,7 @@ export const removeRoutine = async (
   if (!routine) throw new NotFoundError("routine");
   const runs = await db.run.findMany({
     where: { source: "routine", sourceId: routine.id, status: "running" },
-    select: { status: true, startedAt: true },
+    select: { status: true, heartbeatAt: true },
   });
   if (runs.some((run) => effectiveRunStatus(run, input.now) === "running"))
     throw new RoutineRunningError();
