@@ -107,7 +107,7 @@ describe("createBotstackEnv during next build", () => {
 });
 
 describe(".env.example", () => {
-  it("names every variable of the app, and nothing it doesn't read", () => {
+  it("names every variable of the app and of compose.yml, and nothing neither reads", () => {
     const read = (path: string) =>
       readFileSync(new URL(path, import.meta.url), "utf8");
     const schema = read("./env.js").split("const sharedSchema")[0] ?? "";
@@ -116,6 +116,11 @@ describe(".env.example", () => {
     const shown = [...app.matchAll(/^#? ?([A-Z_]+)=/gm)].map(([, n]) => n);
     // Set by the host, not by a person.
     const byHost = ["PORT", "VERCEL_URL"];
-    expect([...shown, ...byHost].sort()).toEqual(known.sort());
+    const compose = [...read("../compose.yml").matchAll(/\$\{([A-Z_]+)/g)].map(
+      ([, n]) => n,
+    );
+    expect([...shown, ...byHost].sort()).toEqual(
+      [...known, ...new Set(compose)].sort(),
+    );
   });
 });

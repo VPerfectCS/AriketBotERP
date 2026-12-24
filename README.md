@@ -25,6 +25,49 @@ server. Each person links their own Odoo login, asks questions in plain words an
 - Follows company notes the administrator writes: your words, rules and habits. A note gives nobody a right.
 - Remembers what you ask it to. Each person's memory is their own, and you can delete it.
 
+## Install
+
+You need a Linux server or a computer with Docker (with Compose), 4 GB of memory for the build, and an API key of one of the AI services above.
+
+```bash
+git clone https://github.com/VPerfectCS/AriketBotERP.git
+cd AriketBotERP
+cat > .env <<END
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+BETTER_AUTH_SECRET=$(openssl rand -hex 32)
+ARIKET_SECRET_KEY=$(openssl rand -hex 32)
+BETTER_AUTH_URL=http://localhost:3000
+ARIKET_ADMIN_EMAIL=you@example.com
+END
+chmod 600 .env
+docker compose up -d --build
+```
+
+Before the last line, put your own email address in `.env`. The first build takes some minutes. Then:
+
+1. Open http://localhost:3000 and create the first account with that address. It is the administrator.
+2. In Settings, choose the AI and enter its key.
+3. In Settings, link your Odoo: its address, database, your login and an API key (in Odoo: your profile, Account
+   Security, New API Key).
+4. Ask something, for example "How many quotations are open?"
+
+**For other people to use it**, put a web server with https in front, such as Caddy or nginx, that passes your
+domain on to `127.0.0.1:3000`, and set `BETTER_AUTH_URL` to that `https://` address.
+
+**Odoo without https** is refused, because the API key would travel unprotected. For an Odoo on the same computer or private
+network, set `ARIKET_ALLOW_HTTP_ODOO=true`. From inside Docker, this computer is `http://host.docker.internal:8069`.
+
+| To                 | Run                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| See if it is well  | `docker compose ps` and `docker compose logs app`                                  |
+| Apply a new `.env` | `docker compose up -d`                                                             |
+| Update             | make a backup, `git pull`, then `docker compose up -d --build`                     |
+| Back up            | `docker compose exec -T db pg_dump -U ariket -Fc ariketboterp > ariketboterp.dump` |
+| Stop               | `docker compose down` (add `-v` only to delete all its data)                       |
+
+Keep a copy of `.env` with your backups: without it the saved API keys can't be read. All other settings are in
+[.env.example](.env.example).
+
 ## Optional: a decision model
 
 A small, fast model can sort each question first: which business area, which database, read or change. The

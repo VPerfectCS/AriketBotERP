@@ -9,6 +9,8 @@ const config = {
   // `next dev` otherwise writes its own agent rules into the repo on every run.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // The Docker image holds only the files the server needs.
+  ...(process.env.ARIKET_STANDALONE === "1" && { output: "standalone" }),
 };
 
 /** @param {string} phase */

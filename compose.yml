@@ -1,0 +1,57 @@
+# AriketBotERP on your own server: docker compose up -d --build
+# Settings come from .env, see the README. Only the app has a port, and only on this computer: put a web server with https in front.
+name: ariketboterp
+services:
+  app:
+    build: { context: ., target: app }
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    env_file: [.env]
+    environment: &addresses
+      DATABASE_URL: postgres://ariket:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/ariketboterp
+      REDIS_URL: redis://redis:6379
+      PORT: "3000"
+    ports: ["${ARIKET_LISTEN:-127.0.0.1:3000}:3000"]
+    # An Odoo on this same computer is reachable as host.docker.internal.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    stop_grace_period: 30s
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+  migrate:
+    build: { context: ., target: migrate }
+    restart: on-failure:5
+    depends_on:
+      db: { condition: service_healthy }
+    environment: *addresses
+    logging: *logging
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ariket
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ariketboterp
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ariket -d ariketboterp"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    logging: *logging
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    logging: *logging
+volumes:
+  db:
+  redis:
