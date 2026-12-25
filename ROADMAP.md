@@ -1,6 +1,6 @@
 # AriketBotERP roadmap
 
-Draft. Dates are targets, not promises. An item moves to "released" only when its tests pass on every Odoo version it claims.
+Dates are targets, not promises. An item moves to "released" only when its tests pass on every Odoo version it claims.
 
 ## v0.1 beta (target 31 December 2026)
 

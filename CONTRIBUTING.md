@@ -1,6 +1,6 @@
 # Contributing to AriketBotERP
 
-Draft. Anyone may contribute: developers, Odoo functional consultants, accountants, HR and production people, translators, testers and writers. You do not need to work for VPerfectCS or be an Odoo partner.
+Anyone may contribute: developers, Odoo functional consultants, accountants, HR and production people, translators, testers and writers. You do not need to work for VPerfectCS or be an Odoo partner.
 
 ## Ways to help
 
@@ -48,7 +48,7 @@ An adapter gets the question and a fixed list of choices, and returns one choice
 
 ## Security problems
 
-Do not open a public issue. Use the repository's private vulnerability report. (The maintainers must switch this on before the first release.)
+Do not open a public issue. Use the repository's private vulnerability report.
 
 ## Licence
 
