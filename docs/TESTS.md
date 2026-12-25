@@ -38,6 +38,11 @@ key was named as such. The microphone was tried in Chromium at 360 and 1280 pixe
 **Docker install.** Followed by the README on macOS (Intel) and on Ubuntu 24.04 (ARM): first account, AI, Odoo, a right answer, the
 daily check, a restart, a lost database and Redis, a hard kill during a reply, and a backup restored.
 
+**24 hours without a break** (24 to 25 December, Ubuntu ARM, Odoo 20, one person). 288 questions, one every five minutes, and a routine every
+15 minutes: 286 right. The other two, and one of the 97 routine runs, failed while the AI account had reached its spending limit. Nothing got stuck
+or ran twice, and the daily check ran once. After a hard kill during a reply the app was back in 3 seconds. Its memory stayed near 230 MiB
+for the last 11 hours. This was the version of 24 December, before files, speech, "Start fresh", products and business documents.
+
 ## Not tested
 
 - The microphone in Safari or Firefox.
