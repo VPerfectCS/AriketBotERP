@@ -66,7 +66,11 @@ const callJsonRpc = async (login: OdooLogin, call: OdooCall) => {
   });
   const answer = rpcAnswer.parse(body);
   if (answer.error !== undefined)
-    throw odooFailure(answer.error.data, { host, model: call.model });
+    throw odooFailure(answer.error.data, {
+      host,
+      model: call.model,
+      isWrite: call.isWrite === true,
+    });
   return answer.result ?? null;
 };
 
@@ -109,7 +113,7 @@ const callJson2 = async (login: OdooLogin, call: OdooCall): Promise<Json> => {
   if (again !== null) return callJson2(login, again);
   throw odooFailure(
     fault.success ? fault.data : { name: `HTTP ${status}`, message: "" },
-    { host, model: call.model },
+    { host, model: call.model, isWrite: call.isWrite === true },
   );
 };
 

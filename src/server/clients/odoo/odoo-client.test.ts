@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createOdooClient } from "~/server/clients/odoo/odoo-client";
-import { OdooRefusedError } from "~/server/clients/odoo/errors";
+import {
+  OdooRefusedError,
+  OdooUnknownOutcomeError,
+} from "~/server/clients/odoo/errors";
 
 const clientOf = (version: number) =>
   createOdooClient({
@@ -67,6 +70,29 @@ describe("writing to Odoo", () => {
     );
     expect(sent).toHaveLength(1);
   });
+
+  // Seen on Odoo 19 and 20: the lead was saved, and then no database connection was left.
+  it.each([
+    [18, "write"],
+    [20, "write"],
+    [18, "read"],
+    [20, "read"],
+  ] as const)(
+    "Odoo %i out of database connections: a %s is unsure, never called refused when it may be saved",
+    async (version, kind) => {
+      const data = { name: "psycopg2.OperationalError", message: "secret" };
+      odoo(
+        version >= 19
+          ? Response.json(data, { status: 500 })
+          : Response.json({ error: { message: "Odoo Server Error", data } }),
+      );
+      await expect(
+        clientOf(version).call({ ...write, isWrite: kind === "write" }),
+      ).rejects.toBeInstanceOf(
+        kind === "write" ? OdooUnknownOutcomeError : OdooRefusedError,
+      );
+    },
+  );
 
   it("gives up when the renamed call is refused too", async () => {
     const sent = odoo(

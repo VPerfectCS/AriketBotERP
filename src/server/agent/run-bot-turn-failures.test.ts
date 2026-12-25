@@ -34,6 +34,17 @@ const deferred = () => {
 };
 
 describe("runBotTurn failures", () => {
+  it("says so when the AI answers with nothing", async () => {
+    const { deps } = setup([{ text: " " }]);
+    const turn = await runBotTurn(
+      { botId, messages: [userMessage("u1", "Hello")], source: chat },
+      deps,
+    );
+    await turn.finished;
+    expect(await turn.failureMessage).toMatch(/empty answer/);
+    expect(await runs()).toMatchObject([{ status: "failed" }]);
+  });
+
   it("rejects a concurrent turn with BotBusyError, records no Run for it and charges nothing", async () => {
     const hold = deferred();
     const { deps } = setup([

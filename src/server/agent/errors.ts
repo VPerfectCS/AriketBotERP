@@ -81,3 +81,13 @@ export class ToolTimeoutError extends BotstackError {
       : "This took too long and was given up. It may still have worked. Do not repeat it: tell the person to check.";
   }
 }
+
+export class AnswerEmptyError extends BotstackError {
+  readonly _tag = "AnswerEmptyError";
+  readonly userMessage =
+    "The AI sent back an empty answer. Send your message again. If it keeps happening, ask an administrator to choose another AI.";
+
+  constructor() {
+    super("the model answered with nothing");
+  }
+}
