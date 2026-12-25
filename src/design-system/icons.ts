@@ -14,6 +14,7 @@ import {
   Info,
   LogOut,
   MessageSquare,
+  PanelLeft,
   Pen,
   Plus,
   Repeat,
@@ -83,6 +84,7 @@ export const IconDots = icon(Ellipsis);
 export const IconExternalLink = icon(ExternalLink);
 export const IconGear = icon(Settings);
 export const IconLogout = icon(LogOut);
+export const IconPanelLeft = icon(PanelLeft);
 export const IconPen = icon(Pen);
 export const IconPlus = icon(Plus);
 export const IconRepeat = icon(Repeat);

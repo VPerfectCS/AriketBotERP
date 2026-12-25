@@ -2,6 +2,7 @@
 
 import { Streamdown } from "streamdown";
 
+import { MessageTable } from "~/app/(app)/bots/[botId]/_components/chat/message-table";
 import { cx } from "~/design-system/lib/cx";
 
 // Streamdown's own elements carry shadcn classes this app does not define; plain tags styled from here instead.
@@ -21,7 +22,7 @@ const plainElements = {
   h6: "h4",
   blockquote: "blockquote",
   hr: "hr",
-  table: "table",
+  table: MessageTable,
   thead: "thead",
   tbody: "tbody",
   tr: "tr",
@@ -39,7 +40,7 @@ const prose = cx(
   "[&_hr]:my-6 [&_hr]:border-line",
   "[&_:not(pre)>code]:rounded-inner [&_:not(pre)>code]:bg-wash [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-code",
   "[&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-box [&_pre]:border [&_pre]:border-line [&_pre]:bg-sunken [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-code",
-  "[&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_table]:text-body [&_th]:border-b [&_th]:border-line-strong [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_td]:border-b [&_td]:border-line [&_td]:px-2 [&_td]:py-1.5",
+  "[&_table]:w-max [&_table]:min-w-full [&_table]:border-collapse [&_table]:text-body [&_th]:border-b [&_th]:border-line-strong [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_td]:border-b [&_td]:border-line [&_td]:px-2 [&_td]:py-1.5 [&_td]:max-w-64 [&_td]:tabular-nums",
 );
 
 /** A reply's text as markdown, finishing unterminated syntax while it streams and fading new words in. */

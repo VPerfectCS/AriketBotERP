@@ -109,7 +109,8 @@ export function BotMessage({
         ) : (
           <div
             key={segment.key}
-            className="flex max-w-[85%] min-w-0 flex-col gap-3 rounded-bubble bg-bubble-bot px-4 py-3"
+            // A table gets all the width there is.
+            className="flex max-w-[85%] min-w-0 flex-col gap-3 rounded-bubble bg-bubble-bot px-4 py-3 has-[table]:max-w-full"
           >
             {segment.items.map(({ part, key, index }) =>
               index === noteIndex ? (

@@ -1,13 +1,19 @@
 "use client";
 
 import { sidePanelId } from "~/app/(app)/bots/[botId]/_components/panel/side-panel";
+import { railId } from "~/app/(app)/_components/rail";
+import { useRailOpen } from "~/app/(app)/_hooks/use-rail-open";
 import { usePanelOpen } from "~/app/(app)/_hooks/use-panel-open";
 import { botMoods } from "~/app/(app)/_utils/bot-moods";
 import type { ChatBot } from "~/app/(app)/bots/[botId]/_utils/chat-message";
 import { BotAvatar } from "~/app/_components/mascot/bot-avatar";
-import { Button } from "~/design-system/components/button";
+import { Button, IconButton } from "~/design-system/components/button";
 import { Tooltip } from "~/design-system/components/tooltip";
-import { IconChevronRight, IconStarSolid } from "~/design-system/icons";
+import {
+  IconChevronRight,
+  IconPanelLeft,
+  IconStarSolid,
+} from "~/design-system/icons";
 
 /** The chat's top bar: who you are talking to, as one pill with its face and name that opens the side panel. */
 export function ChatHeader({
@@ -18,8 +24,23 @@ export function ChatHeader({
   replying: boolean;
 }) {
   const [panelOpen, setPanelOpen] = usePanelOpen();
+  const rail = useRailOpen();
+  const railOpen = rail.state === "open";
+  const railLabel = railOpen ? "Hide sidebar" : "Show sidebar";
   return (
-    <header className="relative flex h-16 shrink-0 items-center justify-center px-4 sm:px-6">
+    <header className="relative flex h-16 shrink-0 items-center justify-center px-14">
+      <Tooltip content={railLabel}>
+        <IconButton
+          size="lg"
+          aria-label={railLabel}
+          aria-expanded={railOpen}
+          aria-controls={railId}
+          className="absolute left-2 text-ink-secondary"
+          onClick={() => rail.setOpen(!railOpen)}
+        >
+          <IconPanelLeft />
+        </IconButton>
+      </Tooltip>
       <h1 className="flex min-w-0 items-center gap-2">
         <Tooltip content={panelOpen ? "Hide panel" : "Show panel"}>
           <Button
