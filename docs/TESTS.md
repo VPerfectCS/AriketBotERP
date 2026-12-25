@@ -38,7 +38,8 @@ key was named as such. The microphone was tried in Chromium at 360 and 1280 pixe
 **Docker install.** Followed by the README on macOS (Intel) and on Ubuntu 24.04 (ARM): first account, AI, Odoo, a right answer, the
 daily check, a restart, a lost database and Redis, a hard kill during a reply, and a backup restored.
 The ready-made images were installed in an empty folder on macOS (Intel) on 25 December: the setup command, first account, AI, Odoo, a
-right answer, the daily check, and a backup restored into an emptied install.
+right answer, the daily check, and a backup restored into an emptied install. On Ubuntu 24.04 (Intel and ARM) and Debian 13 (Intel) the same setup started and
+was well; on Debian the first account and a restart were tried too.
 
 **No interview.** On the beta the bot added "What should I mainly help you with?" to most answers. Now it answers and stops, and still keeps
 what people tell it about themselves: checked in a chat of five messages and one of two, on Odoo 19 with Meta Muse and OpenAI.
