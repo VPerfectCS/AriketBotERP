@@ -70,6 +70,12 @@ On Linux, Odoo must then listen on Docker's address too (usually `172.17.0.1`), 
 Keep a copy of `.env` with your backups: without it the saved API keys can't be read. All other settings are in
 [.env.example](.env.example).
 
+## Start fresh
+
+The button at the top right of a chat starts a new session: the bot stops reading the earlier messages, which also makes each message
+cheaper. Its memory, your databases, routines and alerts stay, and the old messages stay on the page. Changes you had not confirmed are
+cancelled. Ask about something from before and the bot looks it up in its memory.
+
 ## Files and speech
 
 - **Files:** attach, drop or paste up to 5 per message, 10 MB each: PNG, JPEG, WebP, GIF, PDF, MD, TXT, CSV. The bot compares an

@@ -37,6 +37,7 @@ export default async function BotChatPage({
       <WebChat
         bot={chat.bot}
         threadId={chat.threadId}
+        initialFreshStarts={chat.freshStarts}
         initialMessages={chat.messages}
         microphone={microphone}
         stoppedNote={new TurnStoppedError().userMessage}

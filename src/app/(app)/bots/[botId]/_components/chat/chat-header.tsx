@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { sidePanelId } from "~/app/(app)/bots/[botId]/_components/panel/side-panel";
 import { railId } from "~/app/(app)/_components/rail";
 import { useRailOpen } from "~/app/(app)/_hooks/use-rail-open";
@@ -19,9 +21,12 @@ import {
 export function ChatHeader({
   bot,
   replying,
+  children,
 }: {
   bot: ChatBot;
   replying: boolean;
+  /** The action at the end of the bar. */
+  children: ReactNode;
 }) {
   const [panelOpen, setPanelOpen] = usePanelOpen();
   const rail = useRailOpen();
@@ -86,6 +91,7 @@ export function ChatHeader({
       >
         Replying…
       </p>
+      {children}
     </header>
   );
 }

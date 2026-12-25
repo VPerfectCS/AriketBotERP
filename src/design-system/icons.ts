@@ -15,6 +15,7 @@ import {
   Info,
   LogOut,
   MessageSquare,
+  MessageSquarePlus,
   Mic,
   PanelLeft,
   Paperclip,
@@ -86,6 +87,7 @@ export const IconCopy = icon(Copy);
 export const IconDots = icon(Ellipsis);
 export const IconExternalLink = icon(ExternalLink);
 export const IconFile = icon(FileText);
+export const IconFresh = icon(MessageSquarePlus);
 export const IconGear = icon(Settings);
 export const IconLogout = icon(LogOut);
 export const IconMic = icon(Mic);

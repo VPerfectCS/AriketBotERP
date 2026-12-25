@@ -3,6 +3,7 @@
 import type { ChatStatus } from "ai";
 
 import { BotMessage } from "~/app/(app)/bots/[botId]/_components/chat/bot-message";
+import { FreshLine } from "~/app/(app)/bots/[botId]/_components/chat/fresh-line";
 import { DayStamp } from "~/app/(app)/bots/[botId]/_components/chat/day-stamp";
 import { EmptyThread } from "~/app/(app)/bots/[botId]/_components/chat/empty-thread";
 import { UserMessage } from "~/app/(app)/bots/[botId]/_components/chat/user-message";
@@ -12,6 +13,7 @@ import type {
   ChatMessage,
 } from "~/app/(app)/bots/[botId]/_utils/chat-message";
 import type { ReplyReaction } from "~/app/(app)/bots/[botId]/_utils/reply-reaction";
+import type { FreshStartLine } from "~/server/channels/start-fresh";
 import { IconButton } from "~/design-system/components/button";
 import { ScrollArea } from "~/design-system/components/scroll-area";
 import { IconArrowDown } from "~/design-system/icons";
@@ -20,6 +22,7 @@ import { IconArrowDown } from "~/design-system/icons";
 export function Thread({
   bot,
   messages,
+  freshStarts,
   status,
   error,
   stoppedReplies,
@@ -31,6 +34,7 @@ export function Thread({
 }: {
   bot: ChatBot;
   messages: ChatMessage[];
+  freshStarts: FreshStartLine[];
   status: ChatStatus;
   error: string | undefined;
   stoppedReplies: string[];
@@ -113,6 +117,11 @@ export function Thread({
                     note={failed ? error : stopped ? stoppedNote : undefined}
                   />
                 )}
+                {freshStarts
+                  .filter(({ afterId }) => afterId === message.id)
+                  .map(({ at }) => (
+                    <FreshLine key={at} at={new Date(at)} />
+                  ))}
               </li>
             );
           })}

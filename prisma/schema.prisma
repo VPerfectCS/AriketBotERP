@@ -150,6 +150,8 @@ model Thread {
   messages Message[]
   // When the owner last had this chat open in the web app; a bot message after it is unread.
   readAt   DateTime  @default(now())
+  // Each "Start fresh". The bot reads only messages after the last one; the page still shows the rest.
+  freshStarts DateTime[] @default([])
 }
 
 model Message {

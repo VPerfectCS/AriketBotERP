@@ -22,6 +22,7 @@ import {
   defaultWebChatDeps,
   type WebChatDeps,
 } from "~/server/channels/web-chat-deps";
+import { freshStartLines } from "~/server/channels/start-fresh";
 import { webChatErrorResponse } from "~/server/channels/web-chat-error-response";
 import { errorCode } from "~/server/clients/_utils/error-code";
 import { RedisUnavailableError } from "~/server/clients/errors";
@@ -186,13 +187,15 @@ export const loadWebChat = async (
       palette: true,
       shape: true,
       isMain: true,
-      thread: { select: { id: true } },
+      thread: { select: { id: true, freshStarts: true } },
     },
   });
   if (bot === null) return null;
   const threadId = bot.thread?.id ?? generateId();
   const saved =
-    bot.thread === null ? [] : await loadThreadMessages(deps.db, threadId);
+    bot.thread === null
+      ? []
+      : await loadThreadMessages(deps.db, threadId, { everything: true });
   const times = await deps.db.message.findMany({
     where: { id: { in: saved.map((message) => message.id) } },
     select: { id: true, createdAt: true },
@@ -212,5 +215,6 @@ export const loadWebChat = async (
     bot: { id, name, palette, shape, isMain },
     threadId,
     messages,
+    freshStarts: freshStartLines(bot.thread?.freshStarts ?? [], times),
   };
 };

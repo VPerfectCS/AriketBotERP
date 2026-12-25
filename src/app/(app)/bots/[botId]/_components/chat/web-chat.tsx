@@ -14,6 +14,7 @@ import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
 import { ChatHeader } from "~/app/(app)/bots/[botId]/_components/chat/chat-header";
 import { Composer } from "~/app/(app)/bots/[botId]/_components/chat/composer";
+import { FreshButton } from "~/app/(app)/bots/[botId]/_components/chat/fresh-button";
 import { Thread } from "~/app/(app)/bots/[botId]/_components/chat/thread";
 import { PanelTabs } from "~/app/(app)/bots/[botId]/_components/panel/panel-tabs";
 import { SidePanel } from "~/app/(app)/bots/[botId]/_components/panel/side-panel";
@@ -30,6 +31,7 @@ import { botMoods } from "~/app/(app)/_utils/bot-moods";
 import { changingCall } from "~/app/(app)/bots/[botId]/_utils/update-soul-call";
 import { useFinishConnect } from "~/app/_hooks/use-finish-connect";
 import { messageMetadataSchema } from "~/server/agent/message-metadata.schema";
+import type { FreshStartLine } from "~/server/channels/start-fresh";
 import type { Microphone } from "~/server/settings/speech-settings";
 import { useTRPC } from "~/trpc/react";
 
@@ -38,12 +40,14 @@ export function WebChat({
   bot: loadedBot,
   threadId,
   initialMessages,
+  initialFreshStarts,
   stoppedNote,
   microphone,
 }: {
   bot: ChatBot;
   threadId: string;
   initialMessages: ChatMessage[];
+  initialFreshStarts: FreshStartLine[];
   /** The note a stopped reply is saved with, shown under it until a reload loads the saved one. */
   stoppedNote: string;
   /** Null while speech is switched off. */
@@ -65,6 +69,7 @@ export function WebChat({
         }),
       }),
   );
+  const [freshStarts, setFreshStarts] = useState(initialFreshStarts);
   const [stoppedReplies, setStoppedReplies] = useState<string[]>([]);
   const [stopRequested, setStopRequested] = useState(false);
   // Read when the stream ends, after the render that set it.
@@ -148,6 +153,7 @@ export function WebChat({
       if (text !== "") announce(`${bot.name}: ${text}`);
     },
   });
+  const lastId = chat.messages.at(-1)?.id;
   const stopTurn = useMutation(trpc.chat.stop.mutationOptions());
   const streaming = chat.status === "submitted" || chat.status === "streaming";
   // Busy until the stop request settles, so a next message never reaches the server before the Stop does.
@@ -188,10 +194,25 @@ export function WebChat({
 
   return (
     <SidePanel ref={enterChat} panel={<PanelTabs bot={bot} />}>
-      <ChatHeader bot={bot} replying={streaming} />
+      <ChatHeader bot={bot} replying={streaming}>
+        {busy ||
+        lastId === undefined ||
+        freshStarts.at(-1)?.afterId === lastId ? null : (
+          <FreshButton
+            botName={bot.name}
+            threadId={threadId}
+            onFresh={(at) => {
+              setFreshStarts((starts) => [...starts, { at, afterId: lastId }]);
+              setReplyTo(null);
+              prompt.focus({ at: "end" });
+            }}
+          />
+        )}
+      </ChatHeader>
       <Thread
         bot={bot}
         messages={chat.messages}
+        freshStarts={freshStarts}
         status={chat.status}
         error={chat.error?.message ?? stopTurn.error?.data?.userMessage}
         stoppedReplies={stoppedReplies}
