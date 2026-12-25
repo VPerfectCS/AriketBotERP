@@ -70,6 +70,16 @@ On Linux, Odoo must then listen on Docker's address too (usually `172.17.0.1`), 
 Keep a copy of `.env` with your backups: without it the saved API keys can't be read. All other settings are in
 [.env.example](.env.example).
 
+## Files and speech
+
+- **Files:** attach, drop or paste up to 5 per message, 10 MB each: PNG, JPEG, WebP, GIF, PDF, MD, TXT, CSV. The bot compares an
+  order or bill with Odoo, or prepares a record from it on a card you confirm. Save Excel and Word files as CSV or PDF first.
+- The file goes to the AI you chose, with your next two messages as well. DeepSeek reads pictures but no PDF, and Sarvam neither; the
+  bot then says so. Files are kept in the database until their bot is deleted, so backups grow with them.
+- **Speech** (optional, Settings > Speech): people speak and the words appear in the message box to read before sending. Sarvam (29
+  seconds at a time, good at Indian languages), OpenAI or Google Gemini (2 minutes; it may make up words when there is only noise). That service gets the
+  recording; this app doesn't keep it. Browsers allow a microphone only over https or on localhost.
+
 ## Optional: a decision model
 
 A small, fast model can sort each question first: which business area, which database, read or change. The

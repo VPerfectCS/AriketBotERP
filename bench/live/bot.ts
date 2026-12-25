@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { vi } from "vitest";
 import { z } from "zod";
 import type { AgentDeps } from "~/server/agent/agent-deps";
@@ -6,6 +6,7 @@ import { runBotTurn } from "~/server/agent/run-bot-turn";
 import { currentModel } from "~/server/ai/current-model";
 import { createRateLimiter } from "~/server/clients/rate-limit";
 import { secretBox } from "~/server/clients/secret-box";
+import { saveFile } from "~/server/files/chat-files";
 import type { Decide } from "~/server/decision/decide";
 import { createMemory } from "~/server/memory/memory";
 import { createMemoryFiles } from "~/server/memory/memory-files";
@@ -82,7 +83,26 @@ export const createLiveBot = async (ai: {
     return id;
   };
 
-  const ask = async (botId: string, text: string) => {
+  /** `files`: names in bench/samples, or a name with its content. */
+  const ask = async (
+    botId: string,
+    text: string,
+    files: (string | { name: string; content: string })[] = [],
+  ) => {
+    const attached = await Promise.all(
+      files.map((file) =>
+        saveFile(db, {
+          ownerId: botId,
+          botId,
+          name: typeof file === "string" ? file : file.name,
+          bytes: new Uint8Array(
+            typeof file === "string"
+              ? readFileSync(new URL(`../samples/${file}`, import.meta.url))
+              : Buffer.from(file.content),
+          ),
+        }),
+      ),
+    );
     const startedAt = performance.now();
     const turn = await runBotTurn(
       {
@@ -92,7 +112,10 @@ export const createLiveBot = async (ai: {
           {
             id: `${botId}-${startedAt}`,
             role: "user",
-            parts: [{ type: "text", text }],
+            parts: [
+              ...attached.map((file) => ({ type: "file" as const, ...file })),
+              { type: "text", text },
+            ],
           },
         ],
       },

@@ -9,6 +9,7 @@ import { Decision } from "~/app/(app)/settings/_components/decision";
 import { Knowledge } from "~/app/(app)/settings/_components/knowledge";
 import { PasswordForm } from "~/app/(app)/settings/_components/password-form";
 import { People } from "~/app/(app)/settings/_components/people";
+import { Speech } from "~/app/(app)/settings/_components/speech";
 import { Tracing } from "~/app/(app)/settings/_components/tracing";
 import { Button } from "~/design-system/components/button";
 import { Page, PageHeader, PageSection } from "~/design-system/components/page";
@@ -74,6 +75,12 @@ export default async function SettingsPage({
                 description="Optional. A small, fast model sorts each question first, so the AI above has less to read."
               >
                 <Decision />
+              </PageSection>
+              <PageSection
+                title="Speech"
+                description="Optional. A microphone in the chat: people speak, and this service writes it down."
+              >
+                <Speech />
               </PageSection>
               <PageSection
                 title="Company notes"

@@ -11,6 +11,7 @@ import { finishTurn } from "~/server/agent/_utils/finish-turn";
 import { resolveThreadId } from "~/server/agent/_utils/resolve-thread-id";
 import { runFieldsOf } from "~/server/agent/_utils/run-fields-of";
 import { guardTools } from "~/server/agent/_utils/guard-tools";
+import { saysNothing } from "~/server/agent/_utils/says-nothing";
 import { startRunHeartbeat } from "~/server/agent/_utils/start-run-heartbeat";
 import { closeUnsavedRun } from "~/server/agent/_utils/close-unsaved-run";
 import { recordTurnFailure } from "~/server/agent/_utils/record-turn-failure";
@@ -18,8 +19,13 @@ import { updateSoulTool } from "~/server/agent/_utils/update-soul-tool";
 import { userMessageOf } from "~/server/agent/_utils/user-message-of";
 import { defaultAgentDeps, type AgentDeps } from "~/server/agent/agent-deps";
 import { buildTools } from "~/server/agent/build-tools";
-import { TurnStoppedError, TurnTooLongError } from "~/server/agent/errors";
+import {
+  AnswerEmptyError,
+  TurnStoppedError,
+  TurnTooLongError,
+} from "~/server/agent/errors";
 import { lastWords } from "~/server/agent/_utils/last-words";
+import { withFileContents } from "~/server/files/files-for-model";
 import { modelInputOf } from "~/server/agent/model-input";
 import { persistMessages } from "~/server/agent/persist-messages";
 import type { RunSource } from "~/server/agent/run-source";
@@ -156,6 +162,10 @@ export const runBotTurn = async (
         : null;
     const outputSource = routine ?? trigger;
     const knowledge = await companyKnowledge(db);
+    const { messages, hasFiles } = await withFileContents(db, {
+      botId: bot.id,
+      messages: modelInputOf(input.messages),
+    });
     const memory = await withMemory(agentDeps.memory, {
       ...memoryIds(bot, run.id),
       instructions: systemPrompt({
@@ -168,8 +178,13 @@ export const runBotTurn = async (
         odoo: await odooBriefing(db, bot, {
           now: new Date(),
           ...lastWords(input.messages),
-          decide: input.source.kind === "chat" ? agentDeps.decide : undefined,
+          // It reads only the words, and with a file most of the question may be in there.
+          decide:
+            input.source.kind === "chat" && !hasFiles
+              ? agentDeps.decide
+              : undefined,
         }),
+        files: hasFiles,
         knowledge: knowledge.instructions,
       }),
     });
@@ -236,11 +251,15 @@ export const runBotTurn = async (
       instructions: memory.instructions,
       tools,
       stopWhen: isStepCount(maxSteps),
-      telemetry: agentDeps.tracing?.({
-        runId: run.id,
-        threadId,
-        source: input.source.kind,
-      }) ?? { isEnabled: false },
+      telemetry: {
+        ...(agentDeps.tracing?.({
+          runId: run.id,
+          threadId,
+          source: input.source.kind,
+        }) ?? { isEnabled: false }),
+        // Whole files would be far too big for a trace.
+        ...(hasFiles && { recordInputs: false }),
+      },
       prepareStep: async (step) => {
         if (step.stepNumber > 0)
           await agentDeps.enforceRateLimit("model-step", bot.ownerId);
@@ -271,7 +290,7 @@ export const runBotTurn = async (
       },
     });
     const result = await agent.stream({
-      messages: await convertToModelMessages(modelInputOf(input.messages)),
+      messages: await convertToModelMessages(messages),
       abortSignal:
         input.abortSignal === undefined
           ? deadline
@@ -293,7 +312,10 @@ export const runBotTurn = async (
         turnFailure.message = isAborted
           ? (deadline.aborted ? new TurnTooLongError() : new TurnStoppedError())
               .userMessage
-          : streamFailure.message;
+          : (streamFailure.message ??
+            (saysNothing(responseMessage)
+              ? new AnswerEmptyError().userMessage
+              : null));
         await finishTurn(db, {
           runId: run.id,
           threadId,

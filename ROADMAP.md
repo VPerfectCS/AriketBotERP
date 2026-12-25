@@ -9,6 +9,7 @@ Draft. Dates are targets, not promises. An item moves to "released" only when it
 - CRM, sales, purchase, invoices and bills, stock, manufacturing, projects and timesheets, leave, email marketing results.
 - Settings page or `.env` for the AI provider, keys, tracing and databases.
 - Saved steps and automatic restart after a crash. Read-only alerts. Memory and a knowledge folder.
+- Pictures, PDF, MD, TXT and CSV files in the chat, and speech written down before it is sent.
 - Optional decision model in front of the main AI: TypeSafe Jev, a small Gemini, OpenAI or Claude model, Sarvam, or any OpenAI-compatible address.
 
 ## v0.2: decisions that learn (planned for January 2027)

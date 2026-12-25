@@ -97,8 +97,26 @@ model Bot {
   triggerSubscriptions TriggerSubscription[]
   runs                 Run[]
   odooChanges          OdooChange[]
+  files                ChatFile[]
 
   @@unique([ownerId, nameKey])
+}
+
+// A file its owner gave the bot in the web chat. Messages hold only its address.
+model ChatFile {
+  id        String    @id @default(cuid())
+  botId     String
+  bot       Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  name      String
+  // Found from the bytes, never taken from the browser.
+  mediaType String
+  bytes     Bytes
+  createdAt DateTime  @default(now())
+  // Null until a message with it was sent; the worker removes what never was.
+  sentAt    DateTime?
+
+  @@index([botId])
+  @@index([sentAt, createdAt])
 }
 
 model ChannelLink {

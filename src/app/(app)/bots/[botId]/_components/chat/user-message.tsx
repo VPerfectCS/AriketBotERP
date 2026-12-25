@@ -1,4 +1,5 @@
 import { MessageActions } from "~/app/(app)/bots/[botId]/_components/chat/message-actions";
+import { SentFiles } from "~/app/(app)/bots/[botId]/_components/chat/sent-files";
 import { RoutineLabel } from "~/app/(app)/bots/[botId]/_components/chat/routine-label";
 import { TriggerLabel } from "~/app/(app)/bots/[botId]/_components/chat/trigger-label";
 import type {
@@ -28,25 +29,34 @@ export function UserMessage({
   const trigger = message.metadata?.trigger;
   if (trigger) return <TriggerLabel name={trigger.name} />;
   const { quote, body } = splitQuote(text);
+  const files = message.parts.filter((part) => part.type === "file");
+  const names = files.map(({ filename }) => filename ?? "file").join(", ");
   return (
     <div className="group/message flex flex-col items-end gap-2">
-      <div
-        className="relative flex max-w-[75%] flex-col gap-1 rounded-bubble px-4 py-2 text-body-lg break-words whitespace-pre-wrap"
-        style={{ backgroundColor: colors.body, color: colors.ink }}
-      >
-        {quote === null ? null : (
-          <p className="line-clamp-2 border-l-2 border-current pl-2 text-body opacity-70">
-            <span className="sr-only">Replying to: </span>
-            {quote}
+      {files.length === 0 ? null : <SentFiles files={files} />}
+      {text === "" ? null : (
+        <div
+          className="relative flex max-w-[75%] flex-col gap-1 rounded-bubble px-4 py-2 text-body-lg break-words whitespace-pre-wrap"
+          style={{ backgroundColor: colors.body, color: colors.ink }}
+        >
+          {quote === null ? null : (
+            <p className="line-clamp-2 border-l-2 border-current pl-2 text-body opacity-70">
+              <span className="sr-only">Replying to: </span>
+              {quote}
+            </p>
+          )}
+          <p>
+            <span className="sr-only">You: </span>
+            {body}
           </p>
-        )}
-        <p>
-          <span className="sr-only">You: </span>
-          {body}
-        </p>
-      </div>
+        </div>
+      )}
       {onReply === undefined ? null : (
-        <MessageActions text={body} onReply={onReply} className="-my-1" />
+        <MessageActions
+          text={body === "" ? names : body}
+          onReply={onReply}
+          className="-my-1"
+        />
       )}
     </div>
   );

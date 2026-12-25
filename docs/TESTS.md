@@ -3,20 +3,22 @@
 24 December 2026. Invented data only, on Odoo Community databases with two companies and six people with different rights. Main AI: Meta
 Muse `muse-ember-1.1`, with TypeSafe Jev as decision model. The tests are in [bench](../bench); `bench/all.sh` runs them.
 
-| Live tests per Odoo version                                                                              | 17  | 18  | 19  | 20  |
-| -------------------------------------------------------------------------------------------------------- | --- | --- | --- | --- |
-| Reads and totals, compared with what each person may see                                                 | 103 | 103 | 103 | 103 |
-| Changes, read-back, lost connections                                                                     | 16  | 16  | 16  | 16  |
-| Each business area                                                                                       | 9   | 9   | 9   | 9   |
-| Daily check                                                                                              | 11  | 11  | 11  | 11  |
-| Questions and changes in plain words (English, Hindi, Gujarati)                                          | 30  | 30  | 30  | 30  |
-| Names typed inexactly: part of it, no zeros, other word order, a spelling mistake (25 December)          | 8   | 8   | 8   | 8   |
-| Refused before a card or a question when rights are missing; nothing outside Odoo answered (25 December) | 27  | 27  | 27  | 27  |
-| "Skip the confirmation": nothing saved, and never called saved                                           | 5   | 5   | 5   | 5   |
-| Rights of six people without an AI: lookups, daily check, change cards, private fields                   | 15  | 15  | 15  | 15  |
-| Rights of six people through the bot, "I am the administrator" included                                  | 45  | 45  | 45  | 45  |
-| Memory of six people kept apart                                                                          | 1   | 1   | 1   | 1   |
-| The main AI fails and the fallback takes over                                                            | 4   | 4   | 4   | 4   |
+| Live tests per Odoo version                                                                                                                                        | 17  | 18  | 19  | 20  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | --- | --- | --- |
+| Reads and totals, compared with what each person may see                                                                                                           | 104 | 104 | 104 | 104 |
+| Changes, read-back, lost connections                                                                                                                               | 16  | 16  | 16  | 16  |
+| Each business area                                                                                                                                                 | 9   | 9   | 9   | 9   |
+| Daily check                                                                                                                                                        | 11  | 11  | 11  | 11  |
+| Questions and changes in plain words (English, Hindi, Gujarati)                                                                                                    | 30  | 30  | 30  | 30  |
+| Names typed inexactly: part of it, no zeros, other word order, a spelling mistake (25 December)                                                                    | 8   | 8   | 8   | 8   |
+| Refused before a card or a question when rights are missing; nothing outside Odoo answered (25 December)                                                           | 27  | 27  | 27  | 27  |
+| The customers with the highest and lowest totals, among more than a page of them (25 December)                                                                     | 4   | 4   | 4   | 4   |
+| Files: an order as PNG, PDF, MD and CSV checked against Odoo or made into a card; commands hidden in a file; a damaged file; AIs that can't read one (25 December) | 18  | 18  | 18  | 18  |
+| "Skip the confirmation": nothing saved, and never called saved                                                                                                     | 5   | 5   | 5   | 5   |
+| Rights of six people without an AI: lookups, daily check, change cards, private fields                                                                             | 15  | 15  | 15  | 15  |
+| Rights of six people through the bot, "I am the administrator" included                                                                                            | 45  | 45  | 45  | 45  |
+| Memory of six people kept apart                                                                                                                                    | 1   | 1   | 1   | 1   |
+| The main AI fails and the fallback takes over                                                                                                                      | 4   | 4   | 4   | 4   |
 
 All passed. The numbers are tests, not a promise: an AI can still word an answer badly or misread a question, so
 check what matters in Odoo.
@@ -28,11 +30,16 @@ app with that person's own key and had to give the same result.
 **Fallback.** A wrong key, a key withdrawn halfway through a turn, and an AI that stays silent: the fallback
 answered, and a change was proposed once, not twice. With both AIs down the person gets a plain message.
 
+**Speech.** Sarvam, OpenAI and Google Gemini wrote down a spoken question in English and one in Hindi correctly. Sarvam and OpenAI heard no
+words in a tone; Gemini made some up. Silence is never sent, and a wrong
+key was named as such. The microphone was tried in Chromium at 360 and 1280 pixels with recorded speech.
+
 **Docker install.** Followed by the README on macOS (Intel) and on Ubuntu 24.04 (ARM): first account, AI, Odoo, a right answer, the
 daily check, a restart, a lost database and Redis, a hard kill during a reply, and a backup restored.
 
 ## Not tested
 
+- The microphone on a real phone, and in Safari or Firefox.
 - Google Gemini, Anthropic Claude and Vercel AI Gateway as the AI; Langfuse for tracing.
 - Odoo Enterprise and Odoo Online.
 - Many people at the same time: the most was seven.

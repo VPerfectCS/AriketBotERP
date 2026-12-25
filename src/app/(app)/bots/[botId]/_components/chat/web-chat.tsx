@@ -30,6 +30,7 @@ import { botMoods } from "~/app/(app)/_utils/bot-moods";
 import { changingCall } from "~/app/(app)/bots/[botId]/_utils/update-soul-call";
 import { useFinishConnect } from "~/app/_hooks/use-finish-connect";
 import { messageMetadataSchema } from "~/server/agent/message-metadata.schema";
+import type { Microphone } from "~/server/settings/speech-settings";
 import { useTRPC } from "~/trpc/react";
 
 /** A bot's web chat: the thread, a composer that sends and stops, and a reply that resumes after a reload. */
@@ -38,12 +39,15 @@ export function WebChat({
   threadId,
   initialMessages,
   stoppedNote,
+  microphone,
 }: {
   bot: ChatBot;
   threadId: string;
   initialMessages: ChatMessage[];
   /** The note a stopped reply is saved with, shown under it until a reload loads the saved one. */
   stoppedNote: string;
+  /** Null while speech is switched off. */
+  microphone: Microphone | null;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -198,18 +202,20 @@ export function WebChat({
         onTyped={typed}
       />
       <Composer
+        botId={bot.id}
         botName={bot.name}
+        microphone={microphone}
         busy={busy}
         streaming={streaming}
         stopping={stopRequested}
-        onSend={(text) => {
+        onSend={(text, files) => {
           chat.clearError();
           // The rail shows it thinking too until the reply is done.
           botMoods.setThinking(bot.id, true);
-          void chat.sendMessage({
-            text,
-            metadata: { createdAt: new Date().toISOString() },
-          });
+          const metadata = { createdAt: new Date().toISOString() };
+          void chat.sendMessage(
+            text === "" ? { files, metadata } : { text, files, metadata },
+          );
         }}
         onStop={stop}
         prompt={prompt}

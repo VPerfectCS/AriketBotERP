@@ -3,6 +3,7 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { createGateway, wrapLanguageModel } from "ai";
+import { readableFiles } from "~/server/ai/_utils/readable-files";
 import { autoToolChoice } from "~/server/ai/_utils/auto-tool-choice";
 import { withoutRecursion } from "~/server/ai/_utils/without-recursion";
 import { aiProviders } from "~/server/settings/ai-providers.schema";
@@ -10,8 +11,7 @@ import { log } from "~/server/clients/log";
 import type { AiConnection } from "~/server/settings/ai-settings.schema";
 import { AiNotConfiguredError } from "~/server/settings/errors";
 
-/** The AI SDK model for one saved choice. */
-export const createModel = (connection: AiConnection) => {
+const plainModel = (connection: AiConnection) => {
   const { provider, model, baseUrl } = connection;
   const apiKey = connection.apiKey ?? "";
   if (provider === "openai") return createOpenAI({ apiKey })(model);
@@ -42,6 +42,13 @@ export const createModel = (connection: AiConnection) => {
     },
   });
 };
+
+/** The AI SDK model for one saved choice. Files it can't read become a note that says so. */
+export const createModel = (connection: AiConnection) =>
+  wrapLanguageModel({
+    model: plainModel(connection),
+    middleware: readableFiles(aiProviders[connection.provider].reads),
+  });
 export type ChatModel = ReturnType<typeof createModel>;
 
 const firstAnswerMilliseconds = 45_000;

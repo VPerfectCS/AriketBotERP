@@ -1,6 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "~/generated/prisma/client";
 import { endCutOffRuns } from "~/server/agent/end-cut-off-run";
+import { forgetUnsentFiles } from "~/server/files/chat-files";
 import { log } from "~/server/clients/log";
 import { claimJobs } from "~/server/jobs/claim-jobs";
 import {
@@ -39,6 +40,7 @@ export const checkUp = async (deps: WorkerDeps) => {
   await attempt("end cut-off runs", () => endCutOffRuns(deps.db, now));
   await attempt("queue routines", deps.tick);
   await attempt("queue alerts", deps.tickAlerts);
+  await attempt("forget unsent files", () => forgetUnsentFiles(deps.db, now));
   await attempt("forget old jobs", () =>
     deps.db.job.deleteMany({
       where: {

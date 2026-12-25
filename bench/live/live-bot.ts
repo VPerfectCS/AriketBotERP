@@ -14,8 +14,8 @@ const keyOf = (provider: string) =>
 export const mainAi = process.env.BOT_AI ?? "meta";
 
 /** The bot on the AI named by BOT_AI, with the decision model named by DECIDER, if any. */
-export const liveBot = () => {
-  const provider = aiProviderIds.find((id) => id === mainAi) ?? "meta";
+export const liveBot = (ai = mainAi) => {
+  const provider = aiProviderIds.find((id) => id === ai) ?? "meta";
   const decider = decisionProviderIds.find((id) => id === process.env.DECIDER);
   return createLiveBot({
     main: {

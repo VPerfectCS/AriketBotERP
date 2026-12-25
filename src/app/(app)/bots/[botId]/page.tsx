@@ -4,6 +4,8 @@ import { WebChat } from "~/app/(app)/bots/[botId]/_components/chat/web-chat";
 import { TurnStoppedError } from "~/server/agent/errors";
 import { getSession } from "~/server/better-auth/server";
 import { loadWebChat } from "~/server/channels/web-chat";
+import { db } from "~/server/db";
+import { readMicrophone } from "~/server/settings/speech-settings";
 import { HydrateClient, prefetch, trpc } from "~/trpc/server";
 
 export default async function BotChatPage({
@@ -21,7 +23,8 @@ export default async function BotChatPage({
   if (chat === null) notFound();
   // The panel renders on the server even while closed, so its data is prefetched.
   // No accounts prefetch: Composio latency must not delay the chat, so the Apps tab loads them itself.
-  await Promise.all([
+  const [microphone] = await Promise.all([
+    readMicrophone(db),
     prefetch(trpc.routines.list.queryOptions({ botId: chat.bot.id })),
     prefetch(trpc.triggers.list.queryOptions({ botId: chat.bot.id })),
     prefetch(trpc.runs.list.queryOptions({ botId: chat.bot.id })),
@@ -35,6 +38,7 @@ export default async function BotChatPage({
         bot={chat.bot}
         threadId={chat.threadId}
         initialMessages={chat.messages}
+        microphone={microphone}
         stoppedNote={new TurnStoppedError().userMessage}
       />
     </HydrateClient>

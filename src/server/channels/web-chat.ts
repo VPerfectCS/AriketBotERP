@@ -1,4 +1,5 @@
 import "server-only";
+import { withOwnFiles } from "~/server/files/chat-files";
 import { markThreadRead } from "~/server/bots/mark-thread-read";
 import { generateId, UI_MESSAGE_STREAM_HEADERS, type UIMessage } from "ai";
 import { runBotTurn } from "~/server/agent/run-bot-turn";
@@ -48,7 +49,10 @@ export const startWebTurn = async (
   const { db } = deps;
   const saved = await openWebThread(db, input)
     .then(async () => {
-      const message = await saveUserMessage(db, input);
+      const message = await saveUserMessage(db, {
+        ...input,
+        message: await withOwnFiles(db, input),
+      });
       return {
         message,
         history: await loadThreadMessages(db, input.threadId),

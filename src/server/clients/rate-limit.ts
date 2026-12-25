@@ -17,6 +17,8 @@ export const rateLimitPolicies = {
   "odoo-sign-in": { limit: 20, windowMilliseconds: hourMilliseconds },
   "alerts-now": { limit: 12, windowMilliseconds: hourMilliseconds },
   "trigger-create": { limit: 20, windowMilliseconds: 24 * hourMilliseconds },
+  "file-upload": { limit: 60, windowMilliseconds: hourMilliseconds },
+  speech: { limit: 120, windowMilliseconds: hourMilliseconds },
 } as const;
 
 export type RateLimitPolicy = keyof typeof rateLimitPolicies;

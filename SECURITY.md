@@ -26,7 +26,7 @@ v0.1 is a beta. Only the newest release gets security fixes.
 
 - Somebody seeing Odoo data, a chat, a memory or an API key that is not theirs.
 - A change in Odoo that no person confirmed, or that differs from its card.
-- Text inside an Odoo record making the bot do something its owner did not ask for.
+- Text inside an Odoo record or an attached file making the bot do something its owner did not ask for.
 
 ## Running it safely
 

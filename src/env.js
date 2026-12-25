@@ -2,6 +2,7 @@ import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 import { aiProviderIds } from "./server/settings/ai-providers.schema.ts";
 import { decisionProviderIds } from "./server/settings/decision-providers.schema.ts";
+import { speechProviderIds } from "./server/settings/speech-providers.schema.ts";
 
 const serverSchema = {
   DATABASE_URL: z.url({
@@ -58,6 +59,9 @@ const serverSchema = {
   DECISION_MODEL: z.string().min(1).optional(),
   DECISION_API_KEY: z.string().min(1).optional(),
   DECISION_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
+  SPEECH_PROVIDER: z.enum(speechProviderIds).optional(),
+  SPEECH_MODEL: z.string().min(1).optional(),
+  SPEECH_API_KEY: z.string().min(1).optional(),
   TRACING_SERVICE: z.enum(["langfuse", "langsmith", "other"]).optional(),
   TRACING_ADDRESS: z.url({ protocol: /^https?$/ }).optional(),
   TRACING_ACCOUNT: z.string().optional(),
@@ -130,6 +134,9 @@ export function createBotstackEnv(runtimeEnv, options = {}) {
       DECISION_MODEL: runtimeEnv.DECISION_MODEL,
       DECISION_API_KEY: runtimeEnv.DECISION_API_KEY,
       DECISION_BASE_URL: runtimeEnv.DECISION_BASE_URL,
+      SPEECH_PROVIDER: runtimeEnv.SPEECH_PROVIDER,
+      SPEECH_MODEL: runtimeEnv.SPEECH_MODEL,
+      SPEECH_API_KEY: runtimeEnv.SPEECH_API_KEY,
       TRACING_SERVICE: runtimeEnv.TRACING_SERVICE,
       TRACING_ADDRESS: runtimeEnv.TRACING_ADDRESS,
       TRACING_ACCOUNT: runtimeEnv.TRACING_ACCOUNT,
@@ -178,6 +185,9 @@ export const env = createBotstackEnv(
     DECISION_MODEL: process.env.DECISION_MODEL,
     DECISION_API_KEY: process.env.DECISION_API_KEY,
     DECISION_BASE_URL: process.env.DECISION_BASE_URL,
+    SPEECH_PROVIDER: process.env.SPEECH_PROVIDER,
+    SPEECH_MODEL: process.env.SPEECH_MODEL,
+    SPEECH_API_KEY: process.env.SPEECH_API_KEY,
     TRACING_SERVICE: process.env.TRACING_SERVICE,
     TRACING_ADDRESS: process.env.TRACING_ADDRESS,
     TRACING_ACCOUNT: process.env.TRACING_ACCOUNT,

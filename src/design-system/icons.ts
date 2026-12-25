@@ -11,10 +11,13 @@ import {
   Copy,
   Ellipsis,
   ExternalLink,
+  FileText,
   Info,
   LogOut,
   MessageSquare,
+  Mic,
   PanelLeft,
+  Paperclip,
   Pen,
   Plus,
   Repeat,
@@ -82,9 +85,12 @@ export const IconCloudSlash = icon(CloudOff);
 export const IconCopy = icon(Copy);
 export const IconDots = icon(Ellipsis);
 export const IconExternalLink = icon(ExternalLink);
+export const IconFile = icon(FileText);
 export const IconGear = icon(Settings);
 export const IconLogout = icon(LogOut);
+export const IconMic = icon(Mic);
 export const IconPanelLeft = icon(PanelLeft);
+export const IconPaperclip = icon(Paperclip);
 export const IconPen = icon(Pen);
 export const IconPlus = icon(Plus);
 export const IconRepeat = icon(Repeat);
