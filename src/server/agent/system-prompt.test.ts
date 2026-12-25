@@ -4,7 +4,7 @@ import { systemPrompt } from "~/server/agent/system-prompt";
 const chat = { kind: "chat", threadId: "thread-1", channel: "web" } as const;
 
 describe("systemPrompt", () => {
-  it("names a bot its owner made and has it learn its job, not pick a name or look", () => {
+  it("names a bot its owner made and has it learn from what they say, without questions", () => {
     const prompt = systemPrompt({
       botName: "Pip",
       ownerName: "Riley",
@@ -15,7 +15,8 @@ describe("systemPrompt", () => {
       /^You are Pip, a personal AI bot that works for Riley\.\n\n/,
     );
     expect(prompt).toContain("You only help with your owner's work in Odoo");
-    expect(prompt).toContain("If you have no SOUL.md yet");
+    expect(prompt).toContain("Never question your owner to get to know them");
+    expect(prompt).not.toContain("one question at a time");
     expect(prompt).toContain("Your owner chose your name and look");
   });
 });

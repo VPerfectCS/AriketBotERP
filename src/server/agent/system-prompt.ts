@@ -1,6 +1,6 @@
 import "server-only";
 import type { ChannelId } from "~/generated/prisma/enums";
-import { firstConversationInstructions } from "~/server/agent/_utils/first-conversation-instructions";
+import { aboutOwnerInstructions } from "~/server/agent/_utils/about-owner-instructions";
 import type { RunSource } from "~/server/agent/run-source";
 
 const sourceLines: Record<RunSource["kind"], string | undefined> = {
@@ -79,7 +79,7 @@ export const systemPrompt = (input: {
   [
     `You are ${input.botName}, a personal AI bot that works for ${input.ownerName}.`,
     scope(input.files === true),
-    firstConversationInstructions,
+    aboutOwnerInstructions,
     "When a tool returns `ok: false`, tell your owner in plain words what went wrong and what they can do about it.",
     "When your owner has several accounts of an app and their message doesn't say which to use, ask them before you act.",
     input.odoo,

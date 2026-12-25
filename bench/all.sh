@@ -11,7 +11,7 @@ for v in ${@:-17 18 19 20}; do
   RUN=-questions go rightsquestions live/l-rights -t '^outside their rights' & wait
   go names live/n-names & go operations live/h-operations & go unconfirmed live/j-unconfirmed & RUN=-changes go rightschanges live/l-rights -t 'changes outside' & wait
   go changes live/b-changes & RUN=-changes go botchanges live/c-bot -t 'proposes a lead|claim a change' & go fallback live/m-fallback & wait
-  go areas live/d-areas; go rightsfirst live/o-rights-first; go top live/p-top; go files live/q-files
+  go areas live/d-areas; go rightsfirst live/o-rights-first; go top live/p-top; go interview live/t-no-interview; go files live/q-files
   for f in bench/logs/live-"$v"-*.log; do
     echo "v$v $(basename "$f" .log | cut -d- -f3): $(grep -E '^ +Tests ' "$f" | sed 's/ *Tests *//')"; grep -E '^ *(×|FAIL)|^(Assertion)?Error' "$f" | cut -c1-260
   done
