@@ -50,7 +50,7 @@ def user(login, name, comps, *g):
 rep = 'sales_team.group_sale_salesman'
 U = {
     'sales': user('sales', 'Asha Seller', [A], rep),
-    'salesmgr': user('salesmgr', 'Bruno Head', [A], 'sales_team.group_sale_manager', 'mass_mailing.group_mass_mailing_user'),
+    'salesmgr': user('salesmgr', 'Bruno Head', [A], 'sales_team.group_sale_manager', 'product.group_product_manager', 'mass_mailing.group_mass_mailing_user'),
     'hr': user('hr', 'Chitra People', [A], 'hr.group_hr_user', 'hr_holidays.group_hr_holidays_manager', 'hr_contract.group_hr_contract_manager', 'payroll.group_payroll_user', 'hr_timesheet.group_hr_timesheet_approver'),
     'accountant': user('accountant', 'Dario Ledger', [A, B], 'account.group_account_manager'),
     'planner': user('planner', 'Esi Planner', [A], 'mrp.group_mrp_user', 'stock.group_stock_user', 'purchase.group_purchase_user'),

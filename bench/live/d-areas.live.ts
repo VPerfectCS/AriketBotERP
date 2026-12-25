@@ -170,10 +170,9 @@ describe(`every area's changes on Odoo ${version}`, () => {
     });
     expect(different).toEqual([]);
   });
-  it("invoicing, products and campaigns: never changed", async () => {
+  it("invoicing, employees and campaigns: never changed", async () => {
     const tries: [Person, string, Record<string, string | number>][] = [
       ["accountant", "account.move", { invoice_date_due: "2027-01-01" }],
-      ["planner", "product.product", { list_price: 1 }],
       ["salesmgr", "mailing.mailing", { subject: "x" }],
       ["hr", "hr.employee", { name: "x" }],
     ];

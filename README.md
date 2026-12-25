@@ -112,6 +112,8 @@ The service you choose receives the question, the one before it and the names of
 ## What it does not do yet
 
 - Confirm orders, post invoices, validate transfers or approve leave: press those buttons in Odoo.
+- Set the stock of a product: count it in Odoo. New products and their prices the bot can prepare; from Odoo
+  19 your user needs the right to create products.
 - Change invoices, bills, payments or payroll, or delete anything. It doesn't show wages or payslips either.
 - Odoo Enterprise apps and Odoo Online are untested.
 - Slack, Telegram and WhatsApp.

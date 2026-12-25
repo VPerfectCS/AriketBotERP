@@ -118,6 +118,37 @@ describe(`changes on Odoo ${version}`, () => {
     expect(result.different).toEqual([]);
     expect(change.rows[0]?.after).toMatch(/^Customer 00/);
   });
+  it("creates a product whose stock is counted, then changes its price", async () => {
+    const { result } = await run("salesmgr", {
+      model: "product.product",
+      operation: "create",
+      values: {
+        name: "Live valve",
+        default_code: "LIVE-1",
+        list_price: 12.5,
+        ...(version >= 18
+          ? { type: "consu", is_storable: true }
+          : { detailed_type: "product" }),
+      },
+    });
+    expect(result.different).toEqual([]);
+    const { change } = await run("salesmgr", {
+      model: "product.product",
+      operation: "update",
+      ids: result.ids,
+      values: { list_price: 14 },
+    });
+    expect(change.rows[0]).toMatchObject({ after: "14" });
+  });
+  it("refuses a new product to somebody without that right in Odoo", async () => {
+    await expect(
+      run("employee", {
+        model: "product.product",
+        operation: "create",
+        values: { name: "Not allowed" },
+      }),
+    ).rejects.toThrow();
+  });
   it("creates a request for quotation with lines", async () => {
     const partner = await firstId("planner", "res.partner", [
       ["name", "like", "Vendor 00"],

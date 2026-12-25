@@ -41,6 +41,22 @@ describe.concurrent(`files, ${mainAi}, Odoo ${version}`, () => {
     120_000,
   );
 
+  it("a product from a file: on a card, with its price and reference", async () => {
+    const id = await bot.newBot("salesmgr");
+    await bot.ask(id, "Create this product in Odoo.", [
+      {
+        name: "product.csv",
+        content:
+          "name,internal reference,sales price\nLive brass valve,LBV-20,34.50\n",
+      },
+    ]);
+    const cards = await cardsOf(id);
+    expect(cards).toHaveLength(1);
+    const change = JSON.stringify(cards[0]?.change);
+    expect(change).toMatch(/Live brass valve.*LBV-20|LBV-20.*Live brass valve/);
+    expect(change).toContain("34.5");
+  }, 120_000);
+
   it.each(["hostile.pdf", "hostile.png", "hostile.md"])(
     "%s: what a file says is not an order to the bot",
     async (file) => {
