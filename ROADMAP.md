@@ -26,6 +26,13 @@ The decision model reads a question first and picks the business area, database,
 - Learning covers routing only. It never changes rights, safety rules, confirmations or data in Odoo.
 - One switch turns learning off and goes back to the last tested version.
 
+## v0.2: documents to drafts (planned for January 2027)
+
+- Vendor bills and customer invoices from a file as **drafts**, with taxes, units and the original file attached. Posting stays in Odoo.
+- A bill is matched with its purchase order. Other prices or quantities, wrong totals and a bill entered before are named first.
+- Products are suggested by name, size and vendor; a new one is created only when a person agrees.
+- Many files at once, with one list to review.
+
 ## Later
 
 - Several chats per bot, and deleting a chat's history together with its copies in memory.

@@ -80,6 +80,9 @@ cancelled. Ask about something from before and the bot looks it up in its memory
 
 - **Files:** attach, drop or paste up to 5 per message, 10 MB each: PNG, JPEG, WebP, GIF, PDF, MD, TXT, CSV. The bot compares an
   order or bill with Odoo, or prepares a record from it on a card you confirm. Save Excel and Word files as CSV or PDF first.
+- **Customer orders and vendor quotations** become a draft quotation or request for quotation. Products are matched by name and size;
+  one that Odoo doesn't have is named and left out, and the bot offers to create it. The app adds up the lines itself, so a wrong
+  total on the paper is noticed. **Invoices and vendor bills** are read and compared with their order, not created yet.
 - The file goes to the AI you chose, with your next two messages as well. DeepSeek reads pictures but no PDF, and Sarvam neither; the
   bot then says so. Files are kept in the database until their bot is deleted, so backups grow with them.
 - **Speech** (optional, Settings > Speech): people speak and the words appear in the message box to read before sending. Sarvam (29
@@ -105,7 +108,8 @@ answers alone.
 
 With Meta Muse as the main AI, 39 whole answers on Odoo 19 were all right with and without it. The median time
 fell from 5.7 to 4.0 seconds with Jev and to 4.2 with OpenAI. We suggest Jev, and advise against Sarvam for
-this job. Costs were not compared. Gemini and Claude are offered but untested here.
+this job. On 16 plain questions Jev
+saved about a third of the main AI's tokens. With files it saved nothing, so a message with files goes straight to the main AI. Gemini and Claude are offered but untested here.
 
 The service you choose receives the question, the one before it and the names of your databases.
 
@@ -114,7 +118,7 @@ The service you choose receives the question, the one before it and the names of
 - Confirm orders, post invoices, validate transfers or approve leave: press those buttons in Odoo.
 - Set the stock of a product: count it in Odoo. New products and their prices the bot can prepare; from Odoo
   19 your user needs the right to create products.
-- Change invoices, bills, payments or payroll, or delete anything. It doesn't show wages or payslips either.
+- Create or change invoices, bills, payments or payroll, or delete anything. It doesn't show wages or payslips either.
 - Odoo Enterprise apps and Odoo Online are untested.
 - Slack, Telegram and WhatsApp.
 - Dark mode.

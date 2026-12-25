@@ -178,7 +178,7 @@ export const runBotTurn = async (
         odoo: await odooBriefing(db, bot, {
           now: new Date(),
           ...lastWords(input.messages),
-          // It reads only the words, and with a file most of the question may be in there.
+          // It reads only the words. With files it saved nothing in 80 documents, and two went wrong.
           decide:
             input.source.kind === "chat" && !hasFiles
               ? agentDeps.decide

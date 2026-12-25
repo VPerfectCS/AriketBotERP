@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { OdooClient } from "~/server/clients/odoo/odoo-client";
 import type { Json } from "~/server/clients/odoo/odoo-post";
 import { type FieldInfo, readFieldInfo } from "~/server/odoo/_utils/field-info";
+import { withLines } from "~/server/odoo/_utils/record-lines";
 import { rankGroups } from "~/server/odoo/_utils/rank-groups";
 import { recordKindOf } from "~/server/odoo/business-areas";
 import { checkTypedNames } from "~/server/odoo/closest-names";
@@ -58,6 +59,7 @@ export const searchRecords = async (
   const found = rows.parse(records);
   const count = z.number().int().parse(total);
   const unknownFields = asked.filter((name) => !(name in known));
+  const detailed = await withLines(client, input.model, found, asked);
   const names = await checkTypedNames(client, {
     model: input.model,
     domain: input.domain,
@@ -69,7 +71,7 @@ export const searchRecords = async (
   return {
     total: count,
     shown: found.length,
-    records: found,
+    ...detailed,
     ...(count === 0 ? { note: nothingVisible } : {}),
     ...names,
     ...(input.fields?.length && unknownFields.length > 0

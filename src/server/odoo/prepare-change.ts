@@ -63,6 +63,10 @@ const prepareLines = async (
     throw new OdooRequestError(`${kind.label} has no lines.`);
   if (lines.length > maxLines)
     throw new OdooRequestError(`At most ${maxLines} lines at a time.`);
+  if (lines.some(({ product_id: product }) => !product))
+    throw new OdooRequestError(
+      "Every line needs a product_id. If Odoo has no such product, don't use another one: leave that line out, name it to your owner and offer to create the product first.",
+    );
   const { writable } = kind.lines;
   const lineFields = await readFieldInfo(client, model);
   const checked = lines.map((line) => checkValues(line, lineFields, writable));

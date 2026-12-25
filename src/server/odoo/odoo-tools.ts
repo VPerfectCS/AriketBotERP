@@ -13,6 +13,7 @@ import {
   odooTotalInput,
 } from "~/server/odoo/odoo-tools.schema";
 import { checkMayChange, prepareChange } from "~/server/odoo/prepare-change";
+import { linesTotal } from "~/server/odoo/_utils/lines-total";
 import { searchRecords, totalRecords } from "~/server/odoo/read-records";
 
 const domainJson = z.array(z.json());
@@ -44,7 +45,7 @@ export const odooTools = ({
 > => ({
   odoo_search: tool({
     description:
-      "List Odoo records your owner may see. `total` is the full count; `records` may be only the first ones, so never add them up yourself: use odoo_total.",
+      "List Odoo records your owner may see. `total` is the full count; `records` may be only the first ones, so never add them up yourself: use odoo_total. With up to 3 orders or invoices their `lines` (product, quantity, price) come along, so don't look those up again; with up to 10 when you ask for the field order_line or invoice_line_ids.",
     inputSchema: odooSearchInput,
     execute: async ({ database, domain, ...input }) => {
       const { client, connection } = await openConnection(
@@ -104,6 +105,7 @@ export const odooTools = ({
           database,
         );
         const change = await prepareChange(client, request);
+        const untaxed = linesTotal(change.lines);
         const { id } = await proposeChange(db, {
           ownerId: bot.ownerId,
           botId: bot.id,
@@ -117,6 +119,11 @@ export const odooTools = ({
           status: "waiting for your owner to confirm on the card",
           summary: change.rows,
           notes: change.notes,
+          ...(untaxed !== null && {
+            linesTotal: untaxed,
+            linesTotalNote:
+              "The exact sum of these lines before tax. If they came from a file, compare it with the total before tax printed there. When the two differ, tell your owner both figures.",
+          }),
         };
       },
     }),

@@ -66,10 +66,13 @@ export const closestNames = async (
       .sort((one, two) => two.score - one.score);
     const least = Math.max(nearEnough, (scored[0]?.score ?? 0) - maxBehindBest);
     const [best, next] = scored;
+    const same = scored.filter(({ name }) => isSameName(typed, name));
+    // The same words exactly, 1" for 1'', also beats a longer name such as 1.1/2''.
     const isClear =
-      best !== undefined &&
-      best.score >= clearlyNear &&
-      best.score - (next?.score ?? 0) >= clearLead;
+      (same.length === 1 && same[0] === best) ||
+      (best !== undefined &&
+        best.score >= clearlyNear &&
+        best.score - (next?.score ?? 0) >= clearLead);
     const closest = scored
       .filter(({ score }) => score >= least)
       .slice(0, maxOffered)
