@@ -8,6 +8,8 @@
         "src/server/better-auth/client.ts",
         "src/modules/channels/index.ts",
         "src/modules/*/index.template.ts",
+        // Copied into the Docker image, where people run it to install.
+        "tools/docker/setup.js",
       ],
     },
   },

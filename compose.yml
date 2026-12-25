@@ -1,8 +1,9 @@
-# AriketBotERP on your own server: docker compose up -d --build
+# AriketBotERP on your own computer or server. Ready-made images: docker compose up -d. From the source code: docker compose up -d --build
 # Settings come from .env, see the README. Only the app has a port, and only on this computer: put a web server with https in front.
 name: ariketboterp
 services:
   app:
+    image: ghcr.io/vperfectcs/ariketboterp:${ARIKET_VERSION:-latest}
     build: { context: ., target: app }
     restart: unless-stopped
     depends_on:
@@ -21,6 +22,7 @@ services:
       driver: json-file
       options: { max-size: 10m, max-file: "5" }
   migrate:
+    image: ghcr.io/vperfectcs/ariketboterp-migrate:${ARIKET_VERSION:-latest}
     build: { context: ., target: migrate }
     restart: on-failure:5
     depends_on:

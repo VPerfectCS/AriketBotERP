@@ -9,6 +9,8 @@
 !LICENSE
 !NOTICE
 !LICENSES
+!compose.yml
+!tools/docker
 !prisma
 !packages
 !src

@@ -1,0 +1,70 @@
+name: Images
+
+# Builds the images people install on Intel and ARM, installs each one by the README's commands, and publishes only for a version tag.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/vperfectcs/ariketboterp
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            private: blacksmith-2vcpu-ubuntu-2404
+            public: ubuntu-latest
+          - arch: arm64
+            private: blacksmith-2vcpu-ubuntu-2404-arm
+            public: ubuntu-24.04-arm
+    runs-on: ${{ github.event.repository.private && matrix.private || matrix.public }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose build app migrate
+        env:
+          POSTGRES_PASSWORD: only-for-the-build
+      - name: Install in an empty folder
+        run: |
+          mkdir "$RUNNER_TEMP/install" && cd "$RUNNER_TEMP/install"
+          docker run --rm -u 0 -v "${PWD}:/out" "$IMAGE" node setup.js you@example.com
+          docker compose up -d --wait --wait-timeout 180 app
+          curl --fail http://localhost:3000/api/health
+      - if: failure()
+        run: cd "$RUNNER_TEMP/install" && docker compose logs
+      - if: github.ref_type == 'tag'
+        name: Publish for this processor
+        env:
+          TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for name in "$IMAGE" "$IMAGE-migrate"; do
+            docker tag "$name:latest" "$name:${GITHUB_REF_NAME#v}-$ARCH"
+            docker push "$name:${GITHUB_REF_NAME#v}-$ARCH"
+          done
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ${{ github.event.repository.private && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
+    permissions:
+      packages: write
+    steps:
+      - name: One name for both processors
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          version="${GITHUB_REF_NAME#v}"
+          for name in "$IMAGE" "$IMAGE-migrate"; do
+            docker buildx imagetools create -t "$name:$version" -t "$name:latest" "$name:$version-amd64" "$name:$version-arm64"
+          done

@@ -26,7 +26,9 @@ The decision model reads a question first and picks the business area, database,
 - Learning covers routing only. It never changes rights, safety rules, confirmations or data in Odoo.
 - One switch turns learning off and goes back to the last tested version.
 
-## v0.2: documents to drafts (planned for January 2027)
+## Paid add-on: documents to drafts (planned for January 2027)
+
+Sold and supported by VPerfectCS, in its own private repository. Everything else on this page stays free and open source.
 
 - Vendor bills and customer invoices from a file as **drafts**, with taxes, units and the original file attached. Posting stays in Odoo.
 - A bill is matched with its purchase order. Other prices or quantities, wrong totals and a bill entered before are named first.

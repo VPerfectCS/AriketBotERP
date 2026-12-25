@@ -27,7 +27,48 @@ server. Each person links their own Odoo login, asks questions in plain words an
 
 ## Install
 
-You need a Linux server or a computer with Docker (with Compose), 4 GB of memory for the build, and an API key of one of the AI services above.
+It runs on Linux, macOS and Windows, on Intel and ARM processors. You need [Docker](https://docs.docker.com/get-started/get-docker/)
+(Docker Desktop on macOS and Windows) and an API key of one of the AI services above.
+
+Open a terminal (PowerShell on Windows) and run this with your own email address:
+
+```bash
+mkdir ariketboterp
+cd ariketboterp
+docker run --rm -u 0 -v "${PWD}:/out" ghcr.io/vperfectcs/ariketboterp node setup.js you@example.com
+docker compose up -d
+```
+
+The third line writes `compose.yml` and a `.env` with new random passwords into that folder. Then:
+
+1. Open http://localhost:3000 and create the first account with that address. It is the administrator.
+2. In Settings, choose the AI and enter its key.
+3. In Settings, link your Odoo: its address, database, your login and an API key (in Odoo: your profile, Account
+   Security, New API Key).
+4. Ask something, for example "How many quotations are open?"
+
+**For other people to use it**, put a web server with https in front, such as Caddy or nginx, that passes your
+domain on to `127.0.0.1:3000`, and set `BETTER_AUTH_URL` to that `https://` address.
+
+**Odoo without https** is refused, because the API key would travel unprotected. For an Odoo on the same computer or private
+network, set `ARIKET_ALLOW_HTTP_ODOO=true`. From inside Docker, this computer is `http://host.docker.internal:8069`.
+On Linux, Odoo must then listen on Docker's address too (usually `172.17.0.1`), not only on `127.0.0.1`.
+
+| To                 | Run                                                                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| See if it is well  | `docker compose ps` and `docker compose logs app`                                                                                                                                                               |
+| Apply a new `.env` | `docker compose up -d`                                                                                                                                                                                          |
+| Update             | make a backup, then `docker compose pull` and `docker compose up -d`                                                                                                                                            |
+| Back up            | `docker compose exec db pg_dump -U ariket -Fc -f /tmp/bot.dump ariketboterp`, then `docker compose cp db:/tmp/bot.dump ariketboterp.dump`                                                                       |
+| Restore            | `docker compose stop app`, `docker compose cp ariketboterp.dump db:/tmp/bot.dump`, `docker compose exec db pg_restore -U ariket -d ariketboterp --clean --if-exists /tmp/bot.dump`, then `docker compose up -d` |
+| Stop               | `docker compose down` (add `-v` only to delete all its data)                                                                                                                                                    |
+
+Keep a copy of `.env` with your backups: without it the saved API keys can't be read. All other settings are in
+[.env.example](.env.example).
+
+### From the source code
+
+With 4 GB of memory for the build, in a copy of this repository:
 
 ```bash
 git clone https://github.com/VPerfectCS/AriketBotERP.git
@@ -43,32 +84,7 @@ chmod 600 .env
 docker compose up -d --build
 ```
 
-Before the last line, put your own email address in `.env`. The first build takes some minutes. Then:
-
-1. Open http://localhost:3000 and create the first account with that address. It is the administrator.
-2. In Settings, choose the AI and enter its key.
-3. In Settings, link your Odoo: its address, database, your login and an API key (in Odoo: your profile, Account
-   Security, New API Key).
-4. Ask something, for example "How many quotations are open?"
-
-**For other people to use it**, put a web server with https in front, such as Caddy or nginx, that passes your
-domain on to `127.0.0.1:3000`, and set `BETTER_AUTH_URL` to that `https://` address.
-
-**Odoo without https** is refused, because the API key would travel unprotected. For an Odoo on the same computer or private
-network, set `ARIKET_ALLOW_HTTP_ODOO=true`. From inside Docker, this computer is `http://host.docker.internal:8069`.
-On Linux, Odoo must then listen on Docker's address too (usually `172.17.0.1`), not only on `127.0.0.1`.
-
-| To                 | Run                                                                                                                                                                   |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| See if it is well  | `docker compose ps` and `docker compose logs app`                                                                                                                     |
-| Apply a new `.env` | `docker compose up -d`                                                                                                                                                |
-| Update             | make a backup, `git pull`, then `docker compose up -d --build`                                                                                                        |
-| Back up            | `docker compose exec -T db pg_dump -U ariket -Fc ariketboterp > ariketboterp.dump`                                                                                    |
-| Restore            | `docker compose stop app`, then `docker compose exec -T db pg_restore -U ariket -d ariketboterp --clean --if-exists < ariketboterp.dump`, then `docker compose up -d` |
-| Stop               | `docker compose down` (add `-v` only to delete all its data)                                                                                                          |
-
-Keep a copy of `.env` with your backups: without it the saved API keys can't be read. All other settings are in
-[.env.example](.env.example).
+To update, use `git pull` and `docker compose up -d --build`.
 
 ## Start fresh
 
@@ -82,7 +98,7 @@ cancelled. Ask about something from before and the bot looks it up in its memory
   order or bill with Odoo, or prepares a record from it on a card you confirm. Save Excel and Word files as CSV or PDF first.
 - **Customer orders and vendor quotations** become a draft quotation or request for quotation. Products are matched by name and size;
   one that Odoo doesn't have is named and left out, and the bot offers to create it. The app adds up the lines itself, so a wrong
-  total on the paper is noticed. **Invoices and vendor bills** are read and compared with their order, not created yet.
+  total on the paper is noticed. **Invoices and vendor bills** are read and compared with their order, not created.
 - The file goes to the AI you chose, with your next two messages as well. DeepSeek reads pictures but no PDF, and Sarvam neither; the
   bot then says so. Files are kept in the database until their bot is deleted, so backups grow with them.
 - **Speech** (optional, Settings > Speech): people speak and the words appear in the message box to read before sending. Sarvam (29
@@ -130,6 +146,8 @@ rights of six different people, and the switch to a fallback AI. OpenAI `gpt-5.4
 questions on Odoo 20. Sarvam missed one question in each of two runs (a wrong count, an empty answer), so check its
 numbers. Tracing was tested with LangSmith and an OpenTelemetry collector.
 
+Installed and tested on Linux and macOS. The Windows install is not tested yet.
+
 Not tested yet: Google Gemini, Anthropic Claude and Vercel AI Gateway as the AI, and Langfuse. Details are in the
 [test report](docs/TESTS.md).
 
@@ -149,6 +167,11 @@ The first account becomes the administrator, who chooses the AI in Settings and 
 
 Run `pnpm check` before a pull request. Live tests against real Odoo databases with invented data are in
 [bench](bench).
+
+## Hosting and support
+
+AriketBotERP is free, and questions and faults are welcome in the issues; we answer when we can. If you want us to host it, set it up,
+support it or build something for your company, [VPerfectCS](https://www.vperfectcs.com) offers that as a paid service.
 
 ## Contributing and security
 

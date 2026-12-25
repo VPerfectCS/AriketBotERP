@@ -37,6 +37,11 @@ key was named as such. The microphone was tried in Chromium at 360 and 1280 pixe
 
 **Docker install.** Followed by the README on macOS (Intel) and on Ubuntu 24.04 (ARM): first account, AI, Odoo, a right answer, the
 daily check, a restart, a lost database and Redis, a hard kill during a reply, and a backup restored.
+The ready-made images were installed in an empty folder on macOS (Intel) on 25 December: the setup command, first account, AI, Odoo, a
+right answer, the daily check, and a backup restored into an emptied install.
+
+**No interview.** On the beta the bot added "What should I mainly help you with?" to most answers. Now it answers and stops, and still keeps
+what people tell it about themselves: checked in a chat of five messages and one of two, on Odoo 19 with Meta Muse and OpenAI.
 
 **24 hours without a break** (24 to 25 December, Ubuntu ARM, Odoo 20, one person). 288 questions, one every five minutes, and a routine every
 15 minutes: 286 right. The other two, and one of the 97 routine runs, failed while the AI account had reached its spending limit. Nothing got stuck
@@ -49,4 +54,4 @@ for the last 11 hours. This was the version of 24 December, before files, speech
 - Google Gemini, Anthropic Claude and Vercel AI Gateway as the AI; Langfuse for tracing.
 - Odoo Enterprise and Odoo Online.
 - Many people at the same time: the most was seven.
-- Windows as the server.
+- Installing on Windows.
