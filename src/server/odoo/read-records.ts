@@ -2,13 +2,14 @@ import "server-only";
 import { z } from "zod";
 import type { OdooClient } from "~/server/clients/odoo/odoo-client";
 import type { Json } from "~/server/clients/odoo/odoo-post";
-import { readFieldInfo } from "~/server/odoo/_utils/field-info";
+import { type FieldInfo, readFieldInfo } from "~/server/odoo/_utils/field-info";
+import { rankGroups } from "~/server/odoo/_utils/rank-groups";
 import { recordKindOf } from "~/server/odoo/business-areas";
 import { checkTypedNames } from "~/server/odoo/closest-names";
 import { OdooRequestError } from "~/server/odoo/errors";
 
 const maxRecords = 50;
-const maxGroups = 80;
+const noFields: Record<string, FieldInfo> = {};
 const rows = z.array(z.record(z.string(), z.json()));
 // Rights hide records silently, so an empty answer never proves that nothing exists.
 const nothingVisible =
@@ -112,8 +113,8 @@ export const totalRecords = async (
     };
   }
   const modern = client.version >= 19;
-  const answer = rows.parse(
-    await client.call(
+  const [grouped, known] = await Promise.all([
+    client.call(
       modern
         ? {
             model,
@@ -138,7 +139,10 @@ export const totalRecords = async (
             },
           },
     ),
-  );
+    groupBy === undefined ? noFields : readFieldInfo(client, model),
+  ]);
+  const answer = rows.parse(grouped);
+  const groupType = known[groupBy?.split(":")[0] ?? ""]?.type ?? "";
   const number = (value: Json | undefined) =>
     typeof value === "number" ? value : 0;
   const lines = answer.map((row) => ({
@@ -156,7 +160,10 @@ export const totalRecords = async (
       : { sum: lines.reduce((sum, line) => sum + (line.sum ?? 0), 0) }),
     ...(groupBy === undefined
       ? {}
-      : { groups: lines.slice(0, maxGroups), groupCount: lines.length }),
+      : {
+          ...rankGroups(lines, ["date", "datetime"].includes(groupType)),
+          groupCount: lines.length,
+        }),
     ...(count === 0 ? { note: nothingVisible } : {}),
     ...(await names()),
   };

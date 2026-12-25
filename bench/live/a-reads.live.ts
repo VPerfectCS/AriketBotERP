@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { OdooAccessError } from "~/server/clients/odoo/errors";
 import { recordKindOf } from "~/server/odoo/business-areas";
 import { searchRecords, totalRecords } from "~/server/odoo/read-records";
@@ -49,5 +50,40 @@ describe(`groups on Odoo ${version}`, () => {
     expect(grouped.groups?.length).toBeGreaterThan(1);
     expect(grouped.count).toBe(whole.count);
     expect(grouped.sum).toBeCloseTo(whole.sum ?? 0, 0);
+  });
+
+  // From the beta: with more than 80 customers the biggest ones were cut off.
+  it("puts the customers with the highest total first", async () => {
+    const client = await clientOf("salesmgr");
+    const domain = [["state", "=", "sale"]];
+    const orders = z
+      .array(
+        z.object({
+          partner_id: z.tuple([z.number(), z.string()]),
+          amount_total: z.number(),
+        }),
+      )
+      .parse(
+        await client.call({
+          model: "sale.order",
+          method: "search_read",
+          args: { domain, fields: ["partner_id", "amount_total"] },
+        }),
+      );
+    const sums = new Map<string, number>();
+    for (const { partner_id, amount_total } of orders)
+      sums.set(partner_id[1], (sums.get(partner_id[1]) ?? 0) + amount_total);
+    const top = [...sums.values()].sort((a, b) => b - a).slice(0, 5);
+    const { groups, groupCount } = await totalRecords(client, {
+      model: "sale.order",
+      domain,
+      sumField: "amount_total",
+      groupBy: "partner_id",
+    });
+    expect(groupCount).toBe(sums.size);
+    expect(sums.size).toBeGreaterThan(80);
+    top.forEach((sum, index) =>
+      expect(groups?.[index]?.sum).toBeCloseTo(sum, 1),
+    );
   });
 });
