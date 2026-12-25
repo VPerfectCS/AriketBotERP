@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { OdooAccessError } from "~/server/clients/odoo/errors";
 import { odooTools } from "~/server/odoo/odoo-tools";
 import { createFakeOdoo, fakeOdooLogin } from "~/server/testing/fake-odoo";
 import { createTestCaller } from "~/server/testing/test-caller";
@@ -47,6 +48,37 @@ beforeEach(async () => {
 afterAll(async () => {
   vi.unstubAllGlobals();
   await testDatabase.close();
+});
+
+describe("rights before a card", () => {
+  const options = { toolCallId: "c", messages: [], context: undefined };
+  const lead = { model: "crm.lead", operation: "update", ids: [7] };
+
+  it("refuses at once, without a card, when Odoo says no", async () => {
+    fake.odoo.plan.mayChange = false;
+    const { odoo_check_rights, odoo_propose_change } = tools();
+    for (const refused of [
+      odoo_check_rights?.execute?.(lead, options),
+      odoo_check_rights?.execute?.(
+        { model: "crm.lead", operation: "create" },
+        options,
+      ),
+      odoo_propose_change?.execute?.(
+        { ...lead, values: { expected_revenue: 250 } },
+        options,
+      ),
+    ])
+      await expect(refused).rejects.toBeInstanceOf(OdooAccessError);
+    expect(await db.odooChange.count()).toBe(0);
+  });
+
+  it("says yes without writing, and only when somebody can confirm", async () => {
+    expect(
+      await tools().odoo_check_rights?.execute?.(lead, options),
+    ).toMatchObject({ ok: true, allowed: true });
+    expect(fake.odoo.seen.writes).toBe(0);
+    expect(tools(false).odoo_check_rights).toBeUndefined();
+  });
 });
 
 describe("odoo.changes", () => {

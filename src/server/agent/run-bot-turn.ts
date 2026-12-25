@@ -49,6 +49,7 @@ const maxSteps = 20;
 const safeBotTools = [
   "odoo_search",
   "odoo_total",
+  "odoo_check_rights",
   "read_company_note",
   "list_routines",
   "list_triggers",

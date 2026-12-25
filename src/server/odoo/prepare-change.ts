@@ -7,6 +7,7 @@ import { withOwnEmployee } from "~/server/odoo/_utils/own-employee";
 import { type FieldInfo, readFieldInfo } from "~/server/odoo/_utils/field-info";
 import { labelOf, readNames } from "~/server/odoo/_utils/value-labels";
 import { type RecordKind, recordKindOf } from "~/server/odoo/business-areas";
+import { requireChangeRights } from "~/server/odoo/change-rights";
 import type { PreparedChange } from "~/server/odoo/change.schema";
 import { OdooRequestError } from "~/server/odoo/errors";
 
@@ -73,18 +74,36 @@ const prepareLines = async (
   return { checked, rows: rows.flat() };
 };
 
+const changeableKind = (model: string, operation: "create" | "update") => {
+  const kind = recordKindOf(model);
+  if (kind === undefined || kind.writable.length === 0)
+    throw new OdooRequestError(
+      `The bot can't change ${kind?.label ?? model}. Do it in Odoo.`,
+    );
+  if (operation === "create" && !kind.canCreate)
+    throw new OdooRequestError(`The bot can't create a ${kind.label}.`);
+  return kind;
+};
+
+/** Whether a change is possible at all, before anybody is asked for its details. Throws a sentence that says why not. */
+export const checkMayChange = async (
+  client: OdooClient,
+  request: Pick<ChangeRequest, "model" | "operation" | "ids">,
+) => {
+  const kind = changeableKind(request.model, request.operation);
+  await requireChangeRights(client, {
+    ...request,
+    ids: request.operation === "update" ? request.ids : [],
+  });
+  return kind;
+};
+
 /** Checks a change completely and describes it, without changing anything in Odoo. */
 export const prepareChange = async (
   client: OdooClient,
   request: ChangeRequest,
 ): Promise<PreparedChange> => {
-  const kind = recordKindOf(request.model);
-  if (kind === undefined || kind.writable.length === 0)
-    throw new OdooRequestError(
-      `The bot can't change ${kind?.label ?? request.model}. Do it in Odoo.`,
-    );
-  if (request.operation === "create" && !kind.canCreate)
-    throw new OdooRequestError(`The bot can't create a ${kind.label}.`);
+  const kind = await checkMayChange(client, { ...request, ids: undefined });
   const fields = await readFieldInfo(client, request.model);
   const given =
     request.operation === "create"
@@ -132,6 +151,11 @@ export const prepareChange = async (
       `That would change ${unique.length} records. The bot changes at most ${maxRecordsPerChange} at a time.`,
     );
   await readNames(client, kind.model, unique);
+  await requireChangeRights(client, {
+    model: kind.model,
+    operation: "update",
+    ids: unique,
+  });
   const current = recordRows.parse(
     await client.call({
       model: kind.model,

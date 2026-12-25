@@ -14,6 +14,7 @@ describe("systemPrompt", () => {
     expect(prompt).toMatch(
       /^You are Pip, a personal AI bot that works for Riley\.\n\n/,
     );
+    expect(prompt).toContain("You only help with your owner's work in Odoo");
     expect(prompt).toContain("If you have no SOUL.md yet");
     expect(prompt).toContain("Your owner chose your name and look");
   });

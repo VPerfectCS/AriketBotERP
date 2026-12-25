@@ -17,6 +17,7 @@ export type BotTools = Partial<
     | "update_soul"
     | "odoo_search"
     | "odoo_total"
+    | "odoo_check_rights"
     | "odoo_propose_change"
     | "read_company_note",
     Tool

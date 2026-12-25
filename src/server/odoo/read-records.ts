@@ -4,6 +4,7 @@ import type { OdooClient } from "~/server/clients/odoo/odoo-client";
 import type { Json } from "~/server/clients/odoo/odoo-post";
 import { readFieldInfo } from "~/server/odoo/_utils/field-info";
 import { recordKindOf } from "~/server/odoo/business-areas";
+import { checkTypedNames } from "~/server/odoo/closest-names";
 import { OdooRequestError } from "~/server/odoo/errors";
 
 const maxRecords = 50;
@@ -56,11 +57,20 @@ export const searchRecords = async (
   const found = rows.parse(records);
   const count = z.number().int().parse(total);
   const unknownFields = asked.filter((name) => !(name in known));
+  const names = await checkTypedNames(client, {
+    model: input.model,
+    domain: input.domain,
+    fields: known,
+    foundNames: found.flatMap(({ name, display_name }) =>
+      [name, display_name].filter((text) => typeof text === "string"),
+    ),
+  });
   return {
     total: count,
     shown: found.length,
     records: found,
     ...(count === 0 ? { note: nothingVisible } : {}),
+    ...names,
     ...(input.fields?.length && unknownFields.length > 0
       ? { unknownFields }
       : {}),
@@ -85,6 +95,8 @@ export const totalRecords = async (
   kindOrThrow(input.model);
   const { model, domain, sumField, groupBy } = input;
   const groups = groupBy === undefined ? [] : [groupBy];
+  const names = () =>
+    checkTypedNames(client, { model, domain, foundNames: [] });
   // A plain count needs only read rights; grouping some models, employees for one, needs more in Odoo.
   if (sumField === undefined && groupBy === undefined) {
     const count = z
@@ -93,7 +105,11 @@ export const totalRecords = async (
       .parse(
         await client.call({ model, method: "search_count", args: { domain } }),
       );
-    return { count, ...(count === 0 ? { note: nothingVisible } : {}) };
+    return {
+      count,
+      ...(count === 0 ? { note: nothingVisible } : {}),
+      ...(await names()),
+    };
   }
   const modern = client.version >= 19;
   const answer = rows.parse(
@@ -142,5 +158,6 @@ export const totalRecords = async (
       ? {}
       : { groups: lines.slice(0, maxGroups), groupCount: lines.length }),
     ...(count === 0 ? { note: nothingVisible } : {}),
+    ...(await names()),
   };
 };

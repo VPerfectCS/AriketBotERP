@@ -17,7 +17,7 @@ const domain = z
   .string()
   .default("[]")
   .describe(
-    'Odoo search domain as JSON, for example [["state","=","sale"],["date_order",">=","2026-04-01"]]. Use [] for all.',
+    'Odoo search domain as JSON, for example [["state","=","sale"],["date_order",">=","2026-04-01"]]. Names: ilike with the whole text as typed, not =. Filter on id only with an id a tool returned. Use [] for all.',
   );
 const value = z.union([
   z.string(),
@@ -49,6 +49,17 @@ export const odooTotalInput = z.object({
     .string()
     .optional()
     .describe('One field, or a date with a period: "date_order:month".'),
+});
+
+export const odooCheckRightsInput = z.object({
+  database,
+  model: z.enum([firstWritable, ...otherWritable]),
+  operation: z.enum(["create", "update"]),
+  ids: z
+    .array(z.number().int().positive())
+    .max(50)
+    .optional()
+    .describe("For update: ids of the records, found with odoo_search."),
 });
 
 export const odooProposeChangeInput = z.object({

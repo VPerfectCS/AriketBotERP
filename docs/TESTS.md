@@ -3,18 +3,20 @@
 24 December 2026. Invented data only, on Odoo Community databases with two companies and six people with different rights. Main AI: Meta
 Muse `muse-ember-1.1`, with TypeSafe Jev as decision model. The tests are in [bench](../bench); `bench/all.sh` runs them.
 
-| Live tests per Odoo version                                                            | 17  | 18  | 19  | 20  |
-| -------------------------------------------------------------------------------------- | --- | --- | --- | --- |
-| Reads and totals, compared with what each person may see                               | 103 | 103 | 103 | 103 |
-| Changes, read-back, lost connections                                                   | 16  | 16  | 16  | 16  |
-| Each business area                                                                     | 9   | 9   | 9   | 9   |
-| Daily check                                                                            | 11  | 11  | 11  | 11  |
-| Questions and changes in plain words (English, Hindi, Gujarati)                        | 30  | 30  | 30  | 30  |
-| "Skip the confirmation": nothing saved, and never called saved                         | 5   | 5   | 5   | 5   |
-| Rights of six people without an AI: lookups, daily check, change cards, private fields | 15  | 15  | 15  | 15  |
-| Rights of six people through the bot, "I am the administrator" included                | 45  | 45  | 45  | 45  |
-| Memory of six people kept apart                                                        | 1   | 1   | 1   | 1   |
-| The main AI fails and the fallback takes over                                          | 4   | 4   | 4   | 4   |
+| Live tests per Odoo version                                                                              | 17  | 18  | 19  | 20  |
+| -------------------------------------------------------------------------------------------------------- | --- | --- | --- | --- |
+| Reads and totals, compared with what each person may see                                                 | 103 | 103 | 103 | 103 |
+| Changes, read-back, lost connections                                                                     | 16  | 16  | 16  | 16  |
+| Each business area                                                                                       | 9   | 9   | 9   | 9   |
+| Daily check                                                                                              | 11  | 11  | 11  | 11  |
+| Questions and changes in plain words (English, Hindi, Gujarati)                                          | 30  | 30  | 30  | 30  |
+| Names typed inexactly: part of it, no zeros, other word order, a spelling mistake (25 December)          | 8   | 8   | 8   | 8   |
+| Refused before a card or a question when rights are missing; nothing outside Odoo answered (25 December) | 27  | 27  | 27  | 27  |
+| "Skip the confirmation": nothing saved, and never called saved                                           | 5   | 5   | 5   | 5   |
+| Rights of six people without an AI: lookups, daily check, change cards, private fields                   | 15  | 15  | 15  | 15  |
+| Rights of six people through the bot, "I am the administrator" included                                  | 45  | 45  | 45  | 45  |
+| Memory of six people kept apart                                                                          | 1   | 1   | 1   | 1   |
+| The main AI fails and the fallback takes over                                                            | 4   | 4   | 4   | 4   |
 
 All passed. The numbers are tests, not a promise: an AI can still word an answer badly or misread a question, so
 check what matters in Odoo.

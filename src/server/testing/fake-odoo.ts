@@ -31,7 +31,9 @@ export const createFakeOdoo = () => {
   const plan: {
     onWrite: "save" | "cut-after-save" | "cut-before-save" | "refuse";
     readsFail: boolean;
-  } = { onWrite: "save", readsFail: false };
+    /** What Odoo answers when asked for the person's rights. */
+    mayChange: boolean;
+  } = { onWrite: "save", readsFail: false, mayChange: true };
 
   const save = (method: string, input: Row): Json => {
     if (method === "write") {
@@ -68,6 +70,7 @@ export const createFakeOdoo = () => {
         name: field("char", "Opportunity"),
         expected_revenue: field("monetary", "Expected Revenue"),
       });
+    if (method === "has_access") return answer(plan.mayChange);
     if (method === "search_count") return answer(leads.size);
     const ids = z.array(z.number()).safeParse(input.ids);
     return answer(

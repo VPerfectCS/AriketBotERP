@@ -89,6 +89,13 @@ export const describeTool = (
       "Looked in Odoo",
       "Couldn't read Odoo",
     );
+  if (name === "odoo_check_rights")
+    return phrase(
+      status,
+      "Checking your Odoo rights",
+      "Checked your Odoo rights",
+      "Your Odoo rights don't allow it",
+    );
   if (name === "odoo_propose_change")
     return phrase(
       status,

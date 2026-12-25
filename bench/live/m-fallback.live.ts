@@ -65,8 +65,11 @@ describe.concurrent(`the main AI fails on Odoo ${version}`, () => {
     expect(read.failure).toBeNull();
     expect(read.answer.replaceAll(/[,\s]/g, "")).toContain(total);
     expect(lead.turn.failure).toBeNull();
-    expect(lead.cards.map(({ status }) => status)).toEqual(["proposed"]);
     await bot.close("fallback-key");
+    expect(
+      lead.cards.map(({ status }) => status),
+      lead.turn.answer,
+    ).toEqual(["proposed"]);
   }, 120_000);
 
   it("key withdrawn after the card was made: still one card, and an answer", async () => {
@@ -97,9 +100,9 @@ describe.concurrent(`the main AI fails on Odoo ${version}`, () => {
       fallback: openai(),
     });
     const id = await bot.newBot("salesmgr");
-    const turn = await bot.ask(id, "Reply with the single word hello.");
+    const turn = await bot.ask(id, "Hi, what can you do for me?");
     expect(turn.failure).toBeNull();
-    expect(turn.answer).toMatch(/hello/i);
+    expect(turn.answer).toMatch(/odoo/i);
     expect(turn.seconds).toBeGreaterThan(40);
     await bot.close("fallback-silent");
     ai.close();

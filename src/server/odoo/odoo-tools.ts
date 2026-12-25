@@ -7,11 +7,12 @@ import { proposeChange } from "~/server/odoo/changes";
 import { openConnection } from "~/server/odoo/connections";
 import { OdooRequestError } from "~/server/odoo/errors";
 import {
+  odooCheckRightsInput,
   odooProposeChangeInput,
   odooSearchInput,
   odooTotalInput,
 } from "~/server/odoo/odoo-tools.schema";
-import { prepareChange } from "~/server/odoo/prepare-change";
+import { checkMayChange, prepareChange } from "~/server/odoo/prepare-change";
 import { searchRecords, totalRecords } from "~/server/odoo/read-records";
 
 const domainJson = z.array(z.json());
@@ -37,7 +38,10 @@ export const odooTools = ({
   /** False when nobody is there to confirm: a routine or a trigger only reads. */
   canPropose: boolean;
   now: () => Date;
-}): Pick<BotTools, "odoo_search" | "odoo_total" | "odoo_propose_change"> => ({
+}): Pick<
+  BotTools,
+  "odoo_search" | "odoo_total" | "odoo_check_rights" | "odoo_propose_change"
+> => ({
   odoo_search: tool({
     description:
       "List Odoo records your owner may see. `total` is the full count; `records` may be only the first ones, so never add them up yourself: use odoo_total.",
@@ -75,6 +79,20 @@ export const odooTools = ({
     },
   }),
   ...(canPropose && {
+    odoo_check_rights: tool({
+      description:
+        "Ask Odoo whether your owner may create or update these records. Use it as soon as they want a change and details are still missing, before you say it is possible or ask anything.",
+      inputSchema: odooCheckRightsInput,
+      execute: async ({ database, ...request }) => {
+        const { client, connection } = await openConnection(
+          db,
+          bot.ownerId,
+          database,
+        );
+        await checkMayChange(client, request);
+        return { ok: true, database: connection.name, allowed: true };
+      },
+    }),
     odoo_propose_change: tool({
       description:
         "Prepare creating or updating Odoo records. This saves nothing: your owner sees a card with the exact change and confirms or cancels it there. Say it is waiting for them, never that it is done.",

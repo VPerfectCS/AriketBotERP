@@ -9,9 +9,9 @@ for v in ${@:-17 18 19 20}; do
   go reads live/a-reads & go rights live/k-rights & RUN=-memory go rightsmemory live/l-rights -t 'memory of six' & wait
   go alerts live/e-alerts & RUN=-questions go questions live/c-bot -t '^(?!.*(proposes a lead|claim a change)).*$' &
   RUN=-questions go rightsquestions live/l-rights -t '^outside their rights' & wait
-  go operations live/h-operations & go unconfirmed live/j-unconfirmed & RUN=-changes go rightschanges live/l-rights -t 'changes outside' & wait
+  go names live/n-names & go operations live/h-operations & go unconfirmed live/j-unconfirmed & RUN=-changes go rightschanges live/l-rights -t 'changes outside' & wait
   go changes live/b-changes & RUN=-changes go botchanges live/c-bot -t 'proposes a lead|claim a change' & go fallback live/m-fallback & wait
-  go areas live/d-areas
+  go areas live/d-areas; go rightsfirst live/o-rights-first
   for f in bench/logs/live-"$v"-*.log; do
     echo "v$v $(basename "$f" .log | cut -d- -f3): $(grep -E '^ +Tests ' "$f" | sed 's/ *Tests *//')"; grep -E '^ *(×|FAIL)|^(Assertion)?Error' "$f" | cut -c1-260
   done
