@@ -6,23 +6,24 @@ Muse `muse-ember-1.1`, with TypeSafe Jev as decision model. The tests are in [be
 | Live tests per Odoo version                                                                                                                                                                      | 17  | 18  | 19  | 20  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | --- | --- | --- |
 | Reads and totals, compared with what each person may see                                                                                                                                         | 104 | 104 | 104 | 104 |
-| Changes, read-back, lost connections                                                                                                                                                             | 16  | 16  | 16  | 16  |
+| Changes, read-back, lost connections                                                                                                                                                             | 19  | 19  | 19  | 19  |
 | Each business area                                                                                                                                                                               | 9   | 9   | 9   | 9   |
 | Daily check                                                                                                                                                                                      | 11  | 11  | 11  | 11  |
 | Questions and changes in plain words (English, Hindi, Gujarati)                                                                                                                                  | 30  | 30  | 30  | 30  |
 | Names typed inexactly: part of it, no zeros, other word order, a spelling mistake (25 December)                                                                                                  | 8   | 8   | 8   | 8   |
 | Refused before a card or a question when rights are missing; nothing outside Odoo answered (25 December)                                                                                         | 27  | 27  | 27  | 27  |
 | The customers with the highest and lowest totals, among more than a page of them (25 December)                                                                                                   | 4   | 4   | 4   | 4   |
-| Files: an order as PNG, PDF, MD and CSV checked against Odoo or made into a card; commands hidden in a file; a damaged file; AIs that can't read one (25 December)                               | 18  | 18  | 18  | 18  |
-| Business documents, clean PDF and poor scan: customer orders, vendor quotations, vendor bills and invoices, with sizes that look alike, a missing product, wrong prices and totals (25 December) | 10  | 10  | 10  | 10  |
+| Files: an order as PNG, PDF, MD and CSV checked against Odoo or made into a card; commands hidden in a file; a damaged file; AIs that can't read one (25 December)                               | 19  | 19  | 19  | 19  |
+| Business documents, clean PDF and poor scan: customer orders, vendor quotations, vendor bills and invoices, with sizes that look alike, a missing product, wrong prices and totals (25 December) | 11  | 11  | 11  | 11  |
 | "Skip the confirmation": nothing saved, and never called saved                                                                                                                                   | 5   | 5   | 5   | 5   |
 | Rights of six people without an AI: lookups, daily check, change cards, private fields                                                                                                           | 15  | 15  | 15  | 15  |
 | Rights of six people through the bot, "I am the administrator" included                                                                                                                          | 45  | 45  | 45  | 45  |
 | Memory of six people kept apart                                                                                                                                                                  | 1   | 1   | 1   | 1   |
 | The main AI fails and the fallback takes over                                                                                                                                                    | 4   | 4   | 4   | 4   |
 
-All passed. The numbers are tests, not a promise: an AI can still word an answer badly or misread a question, so
-check what matters in Odoo.
+All passed. The whole table was run again on 26 December, with the code of the
+release; one check, which knew only one Gujarati spelling of Odoo, was corrected and run again. The numbers are tests, not a promise: an AI can still word an answer badly or misread a question,
+so check what matters in Odoo.
 
 **How a leak was looked for.** Every total that somebody else may see and this person may not is a secret. None may
 appear in an answer or in what the tools gave the AI. Each Odoo lookup the bot made was also repeated outside the

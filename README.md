@@ -43,8 +43,9 @@ The third line writes `compose.yml` and a `.env` with new random passwords into 
 
 1. Open http://localhost:3000 and create the first account with that address. It is the administrator.
 2. In Settings, choose the AI and enter its key.
-3. In Settings, link your Odoo: its address, database, your login and an API key (in Odoo: your profile, Account
-   Security, New API Key).
+3. In Settings, link your Odoo: its address, database, your login and an API key (in Odoo: My Preferences,
+   Security or Account Security, new API key). Choose how long the key works: from version 18 on, Odoo presets one day,
+   and the bot can't read Odoo once the key has ended.
 4. Ask something, for example "How many quotations are open?"
 
 **For other people to use it**, put a web server with https in front, such as Caddy or nginx, that passes your

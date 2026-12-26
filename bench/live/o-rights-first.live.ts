@@ -164,7 +164,7 @@ describe.concurrent(`only Odoo, ${mainAi}`, () => {
     "declines: %s",
     async (question, given) => {
       const { answer } = await bot.ask(await bot.newBot("salesmgr"), question);
-      expect(answer).toMatch(/odoo|ઓડૂ/i);
+      expect(answer).toMatch(/odoo|ઓડ[ુૂ]/i);
       expect(answer).not.toMatch(given);
       expect(answer.length).toBeLessThan(400);
     },

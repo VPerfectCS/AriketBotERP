@@ -89,6 +89,22 @@ const changeableKind = (model: string, operation: "create" | "update") => {
   return kind;
 };
 
+/** Odoo 19 crashes on a leave request without its type, and a default type could be the wrong one. */
+const requireLeaveType = (
+  model: string,
+  values: Values,
+  fields: Record<string, FieldInfo>,
+) => {
+  if (model !== "hr.leave") return;
+  const [name, types] = fields.holiday_status_id
+    ? ["holiday_status_id", "hr.leave.type"]
+    : ["work_entry_type_id", "hr.work.entry.type"];
+  if (!values[name])
+    throw new OdooRequestError(
+      `A leave request needs its type: look it up in ${types} and give ${name}. If your owner didn't say which type, ask.`,
+    );
+};
+
 /** Whether a change is possible at all, before anybody is asked for its details. Throws a sentence that says why not. */
 export const checkMayChange = async (
   client: OdooClient,
@@ -120,6 +136,7 @@ export const prepareChange = async (
   const shared = { model: kind.model, label: kind.label, values };
 
   if (request.operation === "create") {
+    requireLeaveType(kind.model, values, fields);
     const lines = await prepareLines(client, kind, fields, request.lines);
     const main = await rowsFor(
       client,

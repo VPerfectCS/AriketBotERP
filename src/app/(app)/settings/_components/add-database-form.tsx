@@ -69,7 +69,7 @@ export function AddDatabaseForm({ onAdded }: { onAdded: () => void }) {
         label="Your Odoo API key"
         type="password"
         autoComplete="off"
-        hint="In Odoo: your profile, then Account Security, then New API Key. It is stored encrypted and never shown again."
+        hint="In Odoo: My Preferences, then Security (Account Security up to Odoo 18), then the button for a new API key. Choose how long it works: Odoo presets one day. It is stored encrypted and never shown again."
         error={errors.apiKey?.message}
         {...form.register("apiKey")}
       />

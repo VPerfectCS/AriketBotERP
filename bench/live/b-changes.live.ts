@@ -225,6 +225,17 @@ describe(`refusals on Odoo ${version}`, () => {
       clientOf(person).then((client) => prepareChange(client, request)),
     ).rejects.toBeInstanceOf(OdooRequestError);
 
+  // Odoo 19 crashes on such a request instead of saying what is missing.
+  it("a leave request without its type", async () => {
+    await refuse("employee", {
+      model: "hr.leave",
+      operation: "create",
+      values: {
+        request_date_from: "2027-02-03",
+        request_date_to: "2027-02-03",
+      },
+    });
+  });
   it("another salesperson's lead", async () => {
     const other = await firstId("salesmgr", "crm.lead", [
       ["user_id.name", "=", "Rep 2"],
