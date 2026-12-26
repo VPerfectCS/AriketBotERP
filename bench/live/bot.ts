@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { AgentDeps } from "~/server/agent/agent-deps";
 import { runBotTurn } from "~/server/agent/run-bot-turn";
 import { currentModel } from "~/server/ai/current-model";
+import { loadThreadMessages } from "~/server/channels/_utils/load-thread-messages";
 import { createRateLimiter } from "~/server/clients/rate-limit";
 import { secretBox } from "~/server/clients/secret-box";
 import { saveFile } from "~/server/files/chat-files";
@@ -83,7 +84,7 @@ export const createLiveBot = async (ai: {
     return id;
   };
 
-  /** `files`: names in bench/samples, or a name with its content. */
+  /** `files`: names in bench/samples, or a name with its content. The bot also gets the chat so far, as on the page. */
   const ask = async (
     botId: string,
     text: string,
@@ -103,12 +104,14 @@ export const createLiveBot = async (ai: {
         }),
       ),
     );
+    const history = await loadThreadMessages(db, botId);
     const startedAt = performance.now();
     const turn = await runBotTurn(
       {
         botId,
         source: { kind: "chat", threadId: botId, channel: "web" },
         messages: [
+          ...history,
           {
             id: `${botId}-${startedAt}`,
             role: "user",
@@ -127,9 +130,12 @@ export const createLiveBot = async (ai: {
     const steps = await Promise.resolve(turn.steps).catch(() => []);
     const usage = await Promise.resolve(turn.totalUsage).catch(() => null);
     const answer = steps.at(-1)?.text ?? "";
+    /** Everything the owner sees, also what the bot writes between its lookups. */
+    const said = steps.map((step) => step.text).join("\n");
     const result = {
       question: text,
       answer,
+      said,
       failure,
       seconds: Math.round((performance.now() - startedAt) / 100) / 10,
       steps: steps.length,

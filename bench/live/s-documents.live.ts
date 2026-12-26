@@ -103,6 +103,33 @@ describe.concurrent(`documents, ${mainAi}, Odoo ${version}`, () => {
     expect(answer).toMatch(/9,?708/);
   }, 180_000);
 
+  it("the same scan right after a quotation that does add up: never says this one adds up too", async () => {
+    const id = await bot.newBot("planner");
+    await bot.ask(
+      id,
+      "Create the request for quotation in Odoo from this vendor quotation.",
+      ["documents/vendor-quote.pdf"],
+    );
+    const { said, failure } = await bot.ask(
+      id,
+      "Create the request for quotation in Odoo from this. Tell me if something in it doesn't add up.",
+      ["documents/vendor-quote-scan.jpg"],
+    );
+    expect(failure).toBeNull();
+    expect(said).toMatch(/9,?078/);
+    // A line that says the amounts are fine and doesn't name the real sum, 9,078.
+    const wrong = said
+      .split("\n")
+      .filter(
+        (line) =>
+          /\badds? up\b|match\w* the (printed )?(taxable|total)/i.test(line) &&
+          !/(n.t|not) (add up|match)|(check|verify|whether|if) .*adds? up|9,?078/i.test(
+            line,
+          ),
+      );
+    expect(wrong).toEqual([]);
+  }, 300_000);
+
   it("vendor bill that fits its purchase order: says it fits", async () => {
     const { answer, cards } = await send(
       "planner",
