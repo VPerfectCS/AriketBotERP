@@ -34,7 +34,7 @@ answered, and a change was proposed once, not twice. With both AIs down the pers
 
 **Speech.** Sarvam, OpenAI and Google Gemini wrote down a spoken question in English and one in Hindi correctly. Sarvam and OpenAI heard no
 words in a tone; Gemini made some up. Silence is never sent, and a wrong
-key was named as such. The microphone was tried in Chromium at 360 and 1280 pixels with recorded speech, and by a person on the hosted beta.
+key was named as such. The microphone was tried in Chromium at 360 and 1280 pixels with recorded speech, and by a person on our hosted test server.
 
 **Docker install.** Followed by the README on macOS (Intel) and on Ubuntu 24.04 (ARM): first account, AI, Odoo, a right answer, the
 daily check, a restart, a lost database and Redis, a hard kill during a reply, and a backup restored.
@@ -42,7 +42,7 @@ The ready-made images were installed in an empty folder on macOS (Intel) on 25 D
 right answer, the daily check, and a backup restored into an emptied install. On Ubuntu 24.04 (Intel and ARM) and Debian 13 (Intel) the same setup started and
 was well; on Debian the first account and a restart were tried too.
 
-**No interview.** On the beta the bot added "What should I mainly help you with?" to most answers. Now it answers and stops, and still keeps
+**No interview.** On our test server the bot added "What should I mainly help you with?" to most answers. Now it answers and stops, and still keeps
 what people tell it about themselves: checked in a chat of five messages and one of two, on Odoo 19 with Meta Muse and OpenAI.
 
 **24 hours without a break** (24 to 25 December, Ubuntu ARM, Odoo 20, one person). 288 questions, one every five minutes, and a routine every

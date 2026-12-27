@@ -1,4 +1,4 @@
-// From the beta: a tester got "What should I mainly help you with?" under every answer, for a whole day.
+// From the team test: a tester got "What should I mainly help you with?" under every answer, for a whole day.
 import { afterAll, expect, it } from "vitest";
 import { version } from "./bench";
 import { liveBot, mainAi } from "./live-bot";

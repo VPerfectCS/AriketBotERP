@@ -52,7 +52,7 @@ describe(`groups on Odoo ${version}`, () => {
     expect(grouped.sum).toBeCloseTo(whole.sum ?? 0, 0);
   });
 
-  // From the beta: with more than 80 customers the biggest ones were cut off.
+  // From the team test: with more than 80 customers the biggest ones were cut off.
   it("puts the customers with the highest total first", async () => {
     const client = await clientOf("salesmgr");
     const domain = [["state", "=", "sale"]];

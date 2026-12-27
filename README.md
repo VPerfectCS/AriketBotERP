@@ -8,7 +8,7 @@
 AriketBotERP is an open-source chat bot for Odoo 17, 18, 19 and 20, by VPerfectCS. You run it on your own
 server. Each person links their own Odoo login, asks questions in plain words and confirms every change.
 
-**Status: v0.1 beta.** See the [roadmap](ROADMAP.md) for what is planned.
+**Status: v0.1, the first release.** See the [roadmap](ROADMAP.md) for what is planned.
 
 ## What it does
 

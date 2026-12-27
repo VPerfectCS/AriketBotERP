@@ -1,4 +1,4 @@
-// From the beta: "Which 5 customers have the highest total of confirmed sales orders?" was answered from the first 80 names.
+// From the team test: "Which 5 customers have the highest total of confirmed sales orders?" was answered from the first 80 names.
 import { afterAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { clientOf, version } from "./bench";

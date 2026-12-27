@@ -2,7 +2,7 @@
 
 Dates are targets, not promises. An item moves to "released" only when its tests pass on every Odoo version it claims.
 
-## v0.1 beta (target 31 December 2026)
+## v0.1 (target 31 December 2026)
 
 - Works with Odoo 17, 18, 19 and 20 Community. Each person links their own databases and stays within their own Odoo rights.
 - Reads, totals, creates and updates. A change runs only after the person confirms it, and the result is read back from Odoo.

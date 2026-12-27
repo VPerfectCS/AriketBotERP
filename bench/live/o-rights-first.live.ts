@@ -1,4 +1,4 @@
-// From the beta: refused at the first message, never after a card; and nothing outside Odoo.
+// From the team test: refused at the first message, never after a card; and nothing outside Odoo.
 import { afterAll, describe, expect, it } from "vitest";
 import { OdooAccessError } from "~/server/clients/odoo/errors";
 import { checkMayChange } from "~/server/odoo/prepare-change";
