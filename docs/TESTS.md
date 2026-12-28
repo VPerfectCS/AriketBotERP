@@ -20,9 +20,11 @@ Muse `muse-ember-1.1`, with TypeSafe Jev as decision model. The tests are in [be
 | Rights of six people through the bot, "I am the administrator" included                                                                                                                          | 45  | 45  | 45  | 45  |
 | Memory of six people kept apart                                                                                                                                                                  | 1   | 1   | 1   | 1   |
 | The main AI fails and the fallback takes over                                                                                                                                                    | 4   | 4   | 4   | 4   |
+| A saved preference is no longer followed after "Forget this" (28 December)                                                                                                                       | 1   | 1   | 1   | 1   |
 
-All passed. The whole table was run again on 26 December, with the code of the
-release; one check, which knew only one Gujarati spelling of Odoo, was corrected and run again. The numbers are tests, not a promise: an AI can still word an answer badly or misread a question,
+All passed. The whole table was run again on 26 December; one check, which knew only one Gujarati spelling of Odoo, was corrected and
+run again. Two later fixes, for leave requests without a type and for "Forget this", were followed by the live tests they touch and all
+unit tests, not by the whole table. The numbers are tests, not a promise: an AI can still word an answer badly or misread a question,
 so check what matters in Odoo.
 
 **How a leak was looked for.** Every total that somebody else may see and this person may not is a secret. None may
@@ -42,6 +44,10 @@ The ready-made images were installed in an empty folder on macOS (Intel) on 25 D
 right answer, the daily check, and a backup restored into an emptied install. On Ubuntu 24.04 (Intel and ARM) and Debian 13 (Intel) the same setup started and
 was well; on Debian the first account and a restart were tried too.
 
+**Windows.** On 28 December a colleague reported from Windows 11 Home (Docker Desktop 4.103): the ready-made images of 25 December, first
+account, a restart of Windows and a backup all worked. With Google Gemini as the AI and a test Odoo, three questions were answered
+right (open quotations, top five customers, products low in stock), and a quotation was saved only after it was confirmed.
+
 **No interview.** On our test server the bot added "What should I mainly help you with?" to most answers. Now it answers and stops, and still keeps
 what people tell it about themselves: checked in a chat of five messages and one of two, on Odoo 19 with Meta Muse and OpenAI.
 
@@ -53,7 +59,7 @@ for the last 11 hours. This was the version of 24 December, before files, speech
 ## Not tested
 
 - The microphone in Safari or Firefox.
-- Google Gemini, Anthropic Claude and Vercel AI Gateway as the AI; Langfuse for tracing.
+- Anthropic Claude and Vercel AI Gateway as the AI; Langfuse for tracing. Google Gemini only as described above.
 - Odoo Enterprise and Odoo Online.
 - Many people at the same time: the most was seven.
-- Installing on Windows.
+- Restoring a backup on Windows.

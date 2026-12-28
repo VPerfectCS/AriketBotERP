@@ -150,10 +150,10 @@ rights of six different people, and the switch to a fallback AI. OpenAI `gpt-5.4
 questions on Odoo 20. Sarvam missed one question in each of two runs (a wrong count, an empty answer), so check its
 numbers. Tracing was tested with LangSmith and an OpenTelemetry collector.
 
-Installed and tested on Linux and macOS. The Windows install is not tested yet.
+Installed and tested on Linux, macOS and Windows 11.
 
-Not tested yet: Google Gemini, Anthropic Claude and Vercel AI Gateway as the AI, and Langfuse. Details are in the
-[test report](docs/TESTS.md).
+Google Gemini was tried by one person on Windows: three questions and one quotation, all right. Not tested yet:
+Anthropic Claude and Vercel AI Gateway as the AI, and Langfuse. Details are in the [test report](docs/TESTS.md).
 
 ## Develop
 
