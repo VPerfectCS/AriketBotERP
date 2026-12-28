@@ -93,6 +93,9 @@ The button at the top right of a chat starts a new session: the bot stops readin
 cheaper. Its memory, your databases, routines and alerts stay, and the old messages stay on the page. Changes you had not confirmed are
 cancelled. Ask about something from before and the bot looks it up in its memory.
 
+"Forget this" under Memory does the same after it deletes the file, because the earlier messages still hold what the bot should
+forget. What it knows about you is shared, so forgetting that starts a new session with all your bots.
+
 ## Files and speech
 
 - **Files:** attach, drop or paste up to 5 per message, 10 MB each: PNG, JPEG, WebP, GIF, PDF, MD, TXT, CSV. The bot compares an

@@ -103,6 +103,35 @@ describe("memory.remove", () => {
     });
   });
 
+  const newSessions = async () => {
+    const threads = await db.thread.findMany({ orderBy: { botId: "asc" } });
+    return threads.map(({ freshStarts }) => freshStarts.length);
+  };
+
+  it("starts a new session with the bot, and with all of them for what they share", async () => {
+    await db.thread.createMany({
+      data: [
+        { id: "thread-1", botId: "bot-1" },
+        { id: "thread-2", botId: "bot-2" },
+      ],
+    });
+    await as("owner-1").remove({ botId: "bot-1", path: "bot/SOUL.md" });
+    expect(await newSessions()).toEqual([1, 0]);
+    await as("owner-1").remove({ botId: "bot-1", path: "owner/USER.md" });
+    expect(await newSessions()).toEqual([2, 1]);
+  });
+
+  it("forgets nothing while a reply is still coming", async () => {
+    await db.run.create({
+      data: { botId: "bot-1", source: "chat", status: "running" },
+    });
+    const files = await db.bettermemoryFile.count();
+    await expect(
+      as("owner-1").remove({ botId: "bot-1", path: "bot/SOUL.md" }),
+    ).rejects.toThrow();
+    expect(await db.bettermemoryFile.count()).toBe(files);
+  });
+
   it("lets nobody else see or forget it", async () => {
     const input = { botId: "bot-1", path: "owner/USER.md" };
     await expect(as("owner-2").remove(input)).rejects.toMatchObject({

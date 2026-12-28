@@ -15,7 +15,13 @@ import {
 } from "~/design-system/components/tabs";
 
 /** The side panel: the bot's profile, then its tabs (Activity, Apps, Memory). */
-export function PanelTabs({ bot }: { bot: ChatBot }) {
+export function PanelTabs({
+  bot,
+  onFresh,
+}: {
+  bot: ChatBot;
+  onFresh: (at: string) => void;
+}) {
   const botId = bot.id;
   return (
     <Tabs defaultValue="activity" className="gap-5">
@@ -39,7 +45,7 @@ export function PanelTabs({ bot }: { bot: ChatBot }) {
         <AppsTab botId={botId} />
       </TabsPanel>
       <TabsPanel value="memory">
-        <MemoryTab botId={botId} />
+        <MemoryTab botId={botId} onFresh={onFresh} />
       </TabsPanel>
     </Tabs>
   );

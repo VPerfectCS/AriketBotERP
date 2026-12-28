@@ -154,6 +154,14 @@ export function WebChat({
     },
   });
   const lastId = chat.messages.at(-1)?.id;
+  const showFreshStart = (at: string) => {
+    if (lastId === undefined) return;
+    setFreshStarts((starts) => [
+      ...starts.filter(({ afterId }) => afterId !== lastId),
+      { at, afterId: lastId },
+    ]);
+    setReplyTo(null);
+  };
   const stopTurn = useMutation(trpc.chat.stop.mutationOptions());
   const streaming = chat.status === "submitted" || chat.status === "streaming";
   // Busy until the stop request settles, so a next message never reaches the server before the Stop does.
@@ -193,7 +201,10 @@ export function WebChat({
   });
 
   return (
-    <SidePanel ref={enterChat} panel={<PanelTabs bot={bot} />}>
+    <SidePanel
+      ref={enterChat}
+      panel={<PanelTabs bot={bot} onFresh={showFreshStart} />}
+    >
       <ChatHeader bot={bot} replying={streaming}>
         {busy ||
         lastId === undefined ||
@@ -202,8 +213,7 @@ export function WebChat({
             botName={bot.name}
             threadId={threadId}
             onFresh={(at) => {
-              setFreshStarts((starts) => [...starts, { at, afterId: lastId }]);
-              setReplyTo(null);
+              showFreshStart(at);
               prompt.focus({ at: "end" });
             }}
           />

@@ -4,4 +4,5 @@ export const removeMemoryInput = z.object({
   botId: z.string(),
   path: z.string(),
 });
-export const removeMemoryOutput = z.object({ ok: z.literal(true) });
+/** When the new session began. */
+export const removeMemoryOutput = z.object({ at: z.string() });

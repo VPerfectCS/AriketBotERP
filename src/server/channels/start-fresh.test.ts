@@ -40,6 +40,14 @@ describe("start fresh", () => {
     expect(line?.afterId).toBe(page?.messages[1]?.id);
   });
 
+  it("shows one line for two starts in the same place", async () => {
+    await say("u1", "Old topic");
+    await fresh();
+    await fresh();
+    const page = await loadWebChat({ ownerId, botId }, { db });
+    expect(page?.freshStarts).toHaveLength(1);
+  });
+
   it("cancels what nobody confirmed, for this bot only, and leaves finished changes alone", async () => {
     const change = (id: string, status: "proposed" | "done", bot = botId) => ({
       id,

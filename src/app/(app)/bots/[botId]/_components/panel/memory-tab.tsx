@@ -18,7 +18,14 @@ const groups = [
 ] as const;
 
 /** The bot's memory files: its own and what it knows about you, with the chosen one below, to read or forget. */
-export function MemoryTab({ botId }: { botId: string }) {
+export function MemoryTab({
+  botId,
+  onFresh,
+}: {
+  botId: string;
+  /** Forgetting a file started a new session in the chat. */
+  onFresh: (at: string) => void;
+}) {
   const trpc = useTRPC();
   const files = useQuery(trpc.memory.list.queryOptions({ botId }));
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
@@ -84,7 +91,10 @@ export function MemoryTab({ botId }: { botId: string }) {
           <ForgetMemory
             botId={botId}
             path={selectedPath}
-            onForgotten={() => setSelectedPath(null)}
+            onForgotten={(at) => {
+              setSelectedPath(null);
+              onFresh(at);
+            }}
           />
         </div>
       )}
