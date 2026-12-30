@@ -2,7 +2,7 @@
 
 Dates are targets, not promises. An item moves to "released" only when its tests pass on every Odoo version it claims.
 
-## v0.1 (target 31 December 2026)
+## v0.1 (released 30 December 2026)
 
 - Works with Odoo 17, 18, 19 and 20 Community. Each person links their own databases and stays within their own Odoo rights.
 - Reads, totals, creates and updates. A change runs only after the person confirms it, and the result is read back from Odoo.
@@ -11,6 +11,9 @@ Dates are targets, not promises. An item moves to "released" only when its tests
 - Saved steps and automatic restart after a crash. Read-only alerts. Memory and a knowledge folder.
 - "Start fresh": a new session in the same chat, with the same memory.
 - Pictures, PDF, MD, TXT and CSV files in the chat, and speech written down before it is sent.
+- Files to drafts: a customer's order becomes a draft quotation, a vendor's quotation a draft request for quotation. Products are matched
+  by name and size, and a wrong total on the paper is named.
+- Vendor bills and customer invoices from a file are read and compared with their order. This version doesn't create them.
 - Optional decision model in front of the main AI: TypeSafe Jev, a small Gemini, OpenAI or Claude model, Sarvam, or any OpenAI-compatible address.
 
 ## v0.2: decisions that learn (planned for January 2027)
@@ -26,9 +29,10 @@ The decision model reads a question first and picks the business area, database,
 - Learning covers routing only. It never changes rights, safety rules, confirmations or data in Odoo.
 - One switch turns learning off and goes back to the last tested version.
 
-## Paid add-on: documents to drafts (planned for January 2027)
+## Paid add-on: bills and invoices from files (planned for January 2027)
 
-Sold and supported by VPerfectCS, in its own private repository. Everything else on this page stays free and open source.
+Sold and supported by VPerfectCS, in its own private repository. Everything else on this page stays free and open source, quotations and
+requests for quotation from files included.
 
 - Vendor bills and customer invoices from a file as **drafts**, with taxes, units and the original file attached. Posting stays in Odoo.
 - A bill is matched with its purchase order. Other prices or quantities, wrong totals and a bill entered before are named first.
