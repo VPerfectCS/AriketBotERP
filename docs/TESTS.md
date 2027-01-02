@@ -57,11 +57,12 @@ or ran twice, and the daily check ran once. After a hard kill during a reply the
 for the last 11 hours. This was the version of 24 December, before files, speech, "Start fresh", products and business documents.
 
 **Installed as an app (v0.1.1).** On 2 January 2027 the bot was installed from the menu of a Chromium 123 browser on an Android 11 tablet, with
-the bot behind a Cloudflare Access login: own icon, no address bar, signed in. v0.1.1 changes nothing else, so the tests above were not repeated.
+the bot behind a Cloudflare Access login: own icon, no address bar, signed in. The same day it was added to the home screen of an iPhone from
+Safari, and worked. v0.1.1 changes nothing else, so the tests above were not repeated.
 
 ## Not tested
 
-- Installing it as an app on an iPhone or iPad, on Windows or on a Mac.
+- Installing it as an app on an iPad, on Windows or on a Mac.
 - The microphone in Safari or Firefox.
 - Anthropic Claude and Vercel AI Gateway as the AI; Langfuse for tracing. Google Gemini only as described above.
 - Odoo Enterprise and Odoo Online.
