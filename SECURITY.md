@@ -20,7 +20,7 @@ tell its maintainers too.
 
 ## Supported versions
 
-v0.1 is the first release. Only the newest release gets security fixes.
+Only the newest release gets security fixes.
 
 ## What we care about most
 

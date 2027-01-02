@@ -8,7 +8,7 @@
 AriketBotERP is an open-source chat bot for Odoo 17, 18, 19 and 20, by VPerfectCS. You run it on your own
 server. Each person links their own Odoo login, asks questions in plain words and confirms every change.
 
-**Status: v0.1, the first release.** See the [roadmap](ROADMAP.md) for what is planned.
+**Status: v0.1.1.** See the [roadmap](ROADMAP.md) for what is planned.
 
 ## What it does
 
@@ -50,6 +50,10 @@ The third line writes `compose.yml` and a `.env` with new random passwords into 
 
 **For other people to use it**, put a web server with https in front, such as Caddy or nginx, that passes your
 domain on to `127.0.0.1:3000`, and set `BETTER_AUTH_URL` to that `https://` address.
+
+**As an app on a phone, tablet or computer:** open the bot's `https://` address (or `http://localhost:3000`) in Chrome, Edge or
+another Chromium browser and choose "Install app" in its menu. On an iPhone or iPad use Share, "Add to Home Screen". The bot then
+has its own icon and opens without the address bar. It still needs the connection to your server.
 
 **Odoo without https** is refused, because the API key would travel unprotected. For an Odoo on the same computer or private
 network, set `ARIKET_ALLOW_HTTP_ODOO=true`. From inside Docker, this computer is `http://host.docker.internal:8069`.
