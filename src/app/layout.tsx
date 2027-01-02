@@ -37,6 +37,12 @@ export default function RootLayout({
     >
       <head>
         <ThemeScript />
+        {/* With cookies: behind a login such as Cloudflare Access the browser gets no manifest without them. */}
+        <link
+          rel="manifest"
+          href="/app-manifest"
+          crossOrigin="use-credentials"
+        />
       </head>
       <body data-ds-root="" className="min-h-dvh bg-canvas text-ink">
         <TRPCReactProvider>
